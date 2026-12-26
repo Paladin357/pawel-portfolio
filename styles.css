@@ -674,17 +674,12 @@ a:hover .glitch-word .glitch-ch::before {
   opacity: 0; pointer-events: none;
   mix-blend-mode: screen;
 }
-.dial-face.dial-lg { width: 46px; height: 46px; }
-.cp-dial-wrap { display: grid; place-items: center; width: 46px; height: 46px; }
 .dial-hand {
   position: absolute; left: 50%; bottom: 50%;
   transform-origin: 50% 100%; border-radius: 99px;
 }
 .dial-hour { width: 2px; height: 7px; margin-left: -1px; background: var(--clock-orange); }
 .dial-min { width: 1.5px; height: 10px; margin-left: -0.75px; background: #fafafa; }
-.dial-sec { width: 1px; height: 18px; margin-left: -0.5px; background: var(--blue); }
-.dial-lg .dial-hour { width: 2.5px; height: 12px; margin-left: -1.25px; }
-.dial-lg .dial-min { width: 2px; height: 17px; margin-left: -1px; }
 
 .tz-readout {
   min-height: 44px; min-width: 174px; padding: 0.3rem 1.05rem;
@@ -700,128 +695,8 @@ a:hover .glitch-word .glitch-ch::before {
   border-color: var(--border-strong); color: var(--blue); outline: none;
 }
 
-.clock-panel {
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
-  width: min(468px, calc(100vw - 24px));
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  padding: 1rem;
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
-  z-index: 60;
-  display: grid;
-  gap: 0.75rem;
-}
-.clock-panel[hidden] { display: none; }
-
-.cp-head {
-  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
-}
-.cp-eyebrow { margin-bottom: 0; }
-.cp-head-actions { display: inline-flex; gap: 0.35rem; }
-
-.cp-mini-btn {
-  min-height: 30px; min-width: 30px;
-  padding: 0.2rem 0.6rem;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  color: var(--text);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  cursor: pointer;
-  transition: border-color 160ms var(--ease);
-}
-.cp-mini-btn:hover, .cp-mini-btn:focus-visible {
-  border-color: var(--border-strong); outline: none;
-}
-#closeClockPanel {
-  width: 30px; height: 30px; padding: 0;
-  display: inline-grid; place-items: center;
-}
-
-.cp-zone {
-  display: grid;
-  grid-template-columns: 46px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem;
-  border-radius: 14px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-}
-.cp-zone.is-pinned { border-color: var(--blue-border); }
-.cp-info { min-width: 0; }
-.cp-row-top {
-  display: flex; align-items: center; justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.35rem 0.5rem; margin-bottom: 0.2rem;
-}
-.cp-row-top strong { font-size: 0.84rem; font-weight: 600; color: var(--text); }
-.cp-time {
-  font-family: var(--font-mono);
-  font-size: 1.25rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.2;
-}
-.cp-meta { font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); margin-top: 0.15rem; }
-
-.cp-pin {
-  min-height: 32px;
-  padding: 0.25rem 0.75rem;
-  border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--text);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: border-color 160ms var(--ease), background-color 160ms var(--ease);
-}
-.cp-pin:hover, .cp-pin:focus-visible {
-  border-color: var(--blue);
-  background: var(--blue-soft);
-  outline: none;
-}
-.cp-pin.active {
-  background: var(--btn-bg);
-  border-color: var(--btn-bg);
-  color: var(--btn-ink);
-  font-weight: 600;
-}
-
-.cp-diff {
-  text-align: center;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  color: var(--muted);
-  padding-block: 0.15rem;
-}
-
-.cp-scrub {
-  border-top: 1px solid var(--border);
-  padding-top: 0.7rem;
-  display: grid;
-  gap: 0.45rem;
-}
-.cp-scrub-head, .cp-scrub-foot {
-  display: flex; align-items: center; justify-content: space-between;
-  font-size: 0.75rem; color: var(--muted);
-}
-.cp-scrub input[type="range"] {
-  width: 100%;
-  accent-color: var(--blue);
-  cursor: ew-resize !important;
-}
-
 @media (max-width: 640px) {
   .tz-readout { display: none; }
-  .clock-panel { position: fixed; top: 72px; left: 12px; right: 12px; width: auto; }
 }
 
 /* Modal */

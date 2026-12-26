@@ -101,19 +101,6 @@ const i18n = {
     pullPing: "↓ Ping Pawel",
     pullSent: "✦ Ready to send!",
     printBtn: "Print / Save PDF",
-    cpTitle: "Live Dual Clocks",
-    cpInCity: "IN · India — Jalandhar (LPU)",
-    cpBjCity: "BJ · Benin — Cotonou (Epitech)",
-    cpPin: "Pin",
-    cpPinned: "Pinned",
-    cpDiff: "India is 4h 30m ahead of Benin",
-    cpScrubLabel: "Preview offset",
-    cpNow: "Now",
-    cpReset: "Reset to now",
-    phaseDawn: "Dawn",
-    phaseDay: "Day",
-    phaseDusk: "Dusk",
-    phaseNight: "Night",
   },
   fr: {
     skip: "Aller au contenu",
@@ -214,19 +201,6 @@ const i18n = {
     pullPing: "↓ Appeler Pawel",
     pullSent: "✦ Prêt à envoyer !",
     printBtn: "Imprimer / Enregistrer PDF",
-    cpTitle: "Horloges en direct",
-    cpInCity: "IN · Inde — Jalandhar (LPU)",
-    cpBjCity: "BJ · Bénin — Cotonou (Epitech)",
-    cpPin: "Épingler",
-    cpPinned: "Épinglée",
-    cpDiff: "L'Inde a 4h30 d'avance sur le Bénin",
-    cpScrubLabel: "Simuler un décalage",
-    cpNow: "Maintenant",
-    cpReset: "Revenir à l'heure",
-    phaseDawn: "Aube",
-    phaseDay: "Jour",
-    phaseDusk: "Crépuscule",
-    phaseNight: "Nuit",
   },
 };
 
@@ -882,27 +856,22 @@ document.querySelectorAll(".glitch-word").forEach((el) => {
   });
 });
 
-// 4. Interactive Dual-Timezone 24h Sky-Dial Clocks (India IST / Benin WAT)
+// 4. Compact 12-Hour Sky-Dial Clock (India IST / Benin WAT) — no popup menu
+//    Hover: rapid javii.es dial spin (21,600 s/s) + continuous matrix scramble on current country
+//    Click: matrix scramble switch between India and Benin
 const ZONES = [
-  { code: "IST", cc: "IN", en: "India", fr: "Inde", tz: "Asia/Kolkata", city: "Jalandhar", faceId: "dialFaceIn", hId: "dialHourIn", mId: "dialMinIn", sId: "dialSecIn", timeId: "timeIn", dateId: "dateIn", phaseId: "phaseIn", cardId: "zoneIndia" },
-  { code: "WAT", cc: "BJ", en: "Benin", fr: "Bénin", tz: "Africa/Porto-Novo", city: "Cotonou", faceId: "dialFaceBj", hId: "dialHourBj", mId: "dialMinBj", sId: "dialSecBj", timeId: "timeBj", dateId: "dateBj", phaseId: "phaseBj", cardId: "zoneBenin" },
+  { cc: "IN", en: "India", fr: "Inde", tz: "Asia/Kolkata" },
+  { cc: "BJ", en: "Benin", fr: "Bénin", tz: "Africa/Porto-Novo" },
 ];
 let zoneIdx = 0;
-let peekIdx = null; // non-null while hovering header clock to preview the other country with matrix motion
-let offsetMinutes = 0;
-let use12h = (() => { try { return localStorage.getItem("pa-12h") === "1"; } catch (_) { return false; } })();
 
 const dialFace = document.getElementById("dialFace");
 const dialBlur = document.getElementById("dialBlur");
 const dialHour = document.getElementById("dialHour");
 const dialMin = document.getElementById("dialMin");
 const tzLabel = document.getElementById("tzLabel");
-const clockPanel = document.getElementById("clockPanel");
 const skyDialBtn = document.getElementById("skyDialBtn");
 const tzToggle = document.getElementById("tzToggle");
-const fmtToggle = document.getElementById("fmtToggle");
-const timeOffsetSlider = document.getElementById("timeOffsetSlider");
-const scrubReadout = document.getElementById("scrubReadout");
 const SCRAMBLE = "0123456789ABCDEFX/#*+_-:=<>";
 let scrambleTimer = 0;
 
@@ -1020,95 +989,30 @@ function kickHeaderDial() {
   dialRaf = requestAnimationFrame(stepHeaderDial);
 }
 
-function skyGradientForHour(hh) {
-  if (hh >= 5 && hh < 7) return "radial-gradient(circle at 35% 30%, #ff9500, #3b274d 68%, #0a0a0c)";
-  if (hh >= 7 && hh < 17) return "radial-gradient(circle at 35% 30%, #0a84ff, #16365c 72%)";
-  if (hh >= 17 && hh < 19) return "radial-gradient(circle at 35% 30%, #ff6b2b, #2b2340 68%, #0a0a0c)";
-  return "radial-gradient(circle at 35% 30%, #1c2c4a, #0a0a0c 74%)";
-}
-
-function phaseLabelForHour(hh) {
-  const d = currentDict();
-  if (hh >= 5 && hh < 7) return d.phaseDawn;
-  if (hh >= 7 && hh < 17) return d.phaseDay;
-  if (hh >= 17 && hh < 19) return d.phaseDusk;
-  return d.phaseNight;
-}
-
 function getZoneSnapshot(zone, refDate) {
-  const locale = currentLang === "fr" ? "fr-FR" : "en-GB";
   const parts24 = new Intl.DateTimeFormat("en-GB", {
     timeZone: zone.tz, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false,
   }).formatToParts(refDate);
   const hh = parseInt(parts24.find((p) => p.type === "hour").value, 10) % 24;
   const mm = parseInt(parts24.find((p) => p.type === "minute").value, 10);
   const ss = parseInt(parts24.find((p) => p.type === "second").value, 10);
-  const dateText = new Intl.DateTimeFormat(locale, {
-    timeZone: zone.tz, weekday: "short", day: "numeric", month: "short", year: "numeric",
+  const time12 = new Intl.DateTimeFormat("en-US", {
+    timeZone: zone.tz, hour: "2-digit", minute: "2-digit", hour12: true,
   }).format(refDate);
-  const shortTime = new Intl.DateTimeFormat("en-US", {
-    timeZone: zone.tz, hour: "2-digit", minute: "2-digit", hour12: use12h,
-  }).format(refDate).replace(/^24:/, "00:");
-  const fullTime = new Intl.DateTimeFormat("en-US", {
-    timeZone: zone.tz, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: use12h,
-  }).format(refDate).replace(/^24:/, "00:");
   const country = currentLang === "fr" ? zone.fr : zone.en;
-  return { hh, mm, ss, dateText, shortText: `${zone.cc} · ${country} ${shortTime}`, fullTime };
+  return { hh, mm, ss, shortText: `${zone.cc} · ${country} ${time12}` };
 }
 
 function updateClockDial(scramble = false) {
-  const refDate = new Date(Date.now() + offsetMinutes * 60000);
-  const displayIdx = peekIdx !== null ? peekIdx : zoneIdx;
-  const shown = ZONES[displayIdx];
-  const pSnap = getZoneSnapshot(shown, refDate);
-
-  dialTargetSec = pSnap.hh * 3600 + pSnap.mm * 60 + pSnap.ss;
+  const snap = getZoneSnapshot(ZONES[zoneIdx], new Date());
+  dialTargetSec = snap.hh * 3600 + snap.mm * 60 + snap.ss;
   if (!dialRaf && !dialHovered) {
     dialTimeSec = dialTargetSec;
     paintHeaderDial(dialTimeSec, 1, 0);
   }
-
-  // Update both full clocks inside the interactive popover
-  ZONES.forEach((z, idx) => {
-    const snap = getZoneSnapshot(z, refDate);
-    const face = document.getElementById(z.faceId);
-    const hEl = document.getElementById(z.hId);
-    const mEl = document.getElementById(z.mId);
-    const sEl = document.getElementById(z.sId);
-    const tEl = document.getElementById(z.timeId);
-    const dEl = document.getElementById(z.dateId);
-    const phEl = document.getElementById(z.phaseId);
-    const card = document.getElementById(z.cardId);
-    if (face) face.style.background = skyGradientForHour(snap.hh);
-    if (hEl) hEl.style.transform = `rotate(${(((snap.hh % 12) + snap.mm / 60) * 30).toFixed(1)}deg)`;
-    if (mEl) mEl.style.transform = `rotate(${((snap.mm + snap.ss / 60) * 6).toFixed(1)}deg)`;
-    if (sEl) sEl.style.transform = `rotate(${(snap.ss * 6).toFixed(1)}deg)`;
-    if (tEl) tEl.textContent = snap.fullTime;
-    if (dEl) dEl.textContent = snap.dateText;
-    if (phEl) phEl.textContent = phaseLabelForHour(snap.hh);
-    if (card) card.classList.toggle("is-pinned", idx === zoneIdx);
-  });
-
-  document.querySelectorAll(".cp-pin").forEach((btn) => {
-    const idx = parseInt(btn.dataset.pin, 10);
-    const active = idx === zoneIdx;
-    btn.classList.toggle("active", active);
-    btn.textContent = active ? currentDict().cpPinned : currentDict().cpPin;
-  });
-
-  if (fmtToggle) fmtToggle.textContent = use12h ? "12h" : "24h";
-  if (scrubReadout) {
-    if (offsetMinutes === 0) scrubReadout.textContent = currentDict().cpNow;
-    else {
-      const sign = offsetMinutes > 0 ? "+" : "-";
-      const abs = Math.abs(offsetMinutes);
-      scrubReadout.textContent = `${sign}${Math.floor(abs / 60)}h${String(abs % 60).padStart(2, "0")}`;
-    }
-  }
-
   if (!tzLabel) return;
   if (!scramble || paused || reduced) {
-    tzLabel.textContent = pSnap.shortText;
+    tzLabel.textContent = snap.shortText;
     return;
   }
   clearInterval(scrambleTimer);
@@ -1116,93 +1020,50 @@ function updateClockDial(scramble = false) {
   scrambleTimer = setInterval(() => {
     frame++;
     let out = "";
-    for (let i = 0; i < pSnap.shortText.length; i++) {
-      const ch = pSnap.shortText[i];
+    for (let i = 0; i < snap.shortText.length; i++) {
+      const ch = snap.shortText[i];
       out += (i < frame || ch === " " || ch === ":" || ch === "·") ? ch : SCRAMBLE[(i * 7 + frame * 3) % SCRAMBLE.length];
     }
     tzLabel.textContent = out;
-    if (frame >= pSnap.shortText.length) { clearInterval(scrambleTimer); tzLabel.textContent = pSnap.shortText; }
+    if (frame >= snap.shortText.length) {
+      clearInterval(scrambleTimer);
+      tzLabel.textContent = snap.shortText;
+    }
   }, 30);
-}
-
-function setClockPanel(open) {
-  if (!clockPanel) return;
-  clockPanel.hidden = !open;
-  skyDialBtn.setAttribute("aria-expanded", String(open));
-  tzToggle.setAttribute("aria-expanded", String(open));
-  if (open) {
-    peekIdx = null;
-    dialHovered = false;
-    updateClockDial(false);
-    kickHeaderDial();
-  }
 }
 
 const clockPair = document.querySelector(".clock-pair");
 if (clockPair) {
-  const triggerHoverPeek = () => {
-    if (clockPanel && !clockPanel.hidden) return;
-    if (peekIdx !== null) return;
-    peekIdx = (zoneIdx + 1) % ZONES.length;
+  const startClockHover = () => {
+    if (dialHovered) return;
     dialHovered = !paused && !reduced;
-    updateClockDial(true);
+    updateClockDial(true); // matrix scramble in place on current country
     kickHeaderDial();
   };
-  const endHoverPeek = () => {
-    if (peekIdx === null && !dialHovered) return;
-    peekIdx = null;
+  const endClockHover = () => {
+    if (!dialHovered) return;
     dialHovered = false;
-    updateClockDial(true);
     kickHeaderDial();
   };
   [skyDialBtn, tzToggle].forEach((b) => {
     if (!b) return;
-    b.addEventListener("pointerenter", triggerHoverPeek);
-    b.addEventListener("focus", triggerHoverPeek);
+    b.addEventListener("pointerenter", startClockHover);
+    b.addEventListener("focus", startClockHover);
+    b.addEventListener("click", () => {
+      zoneIdx = (zoneIdx + 1) % ZONES.length; // click switches India <-> Benin
+      updateClockDial(true);
+      kickHeaderDial();
+    });
   });
-  clockPair.addEventListener("pointerleave", endHoverPeek);
+  clockPair.addEventListener("pointerleave", endClockHover);
   clockPair.addEventListener("focusout", (e) => {
-    if (!clockPair.contains(e.relatedTarget)) endHoverPeek();
+    if (!clockPair.contains(e.relatedTarget)) endClockHover();
   });
 }
 
-[skyDialBtn, tzToggle].forEach((b) => {
-  if (b) b.addEventListener("click", (e) => {
-    e.stopPropagation();
-    setClockPanel(clockPanel.hidden);
-  });
-});
-document.getElementById("closeClockPanel")?.addEventListener("click", () => setClockPanel(false));
-document.addEventListener("click", (e) => {
-  if (clockPanel && !clockPanel.hidden && !e.target.closest(".clock-pair")) setClockPanel(false);
-});
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && clockPanel && !clockPanel.hidden) setClockPanel(false);
-});
-document.querySelectorAll(".cp-pin").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    zoneIdx = parseInt(btn.dataset.pin, 10) || 0;
-    updateClockDial(true);
-  });
-});
-fmtToggle?.addEventListener("click", () => {
-  use12h = !use12h;
-  try { localStorage.setItem("pa-12h", use12h ? "1" : "0"); } catch (_) {}
-  updateClockDial(false);
-});
-timeOffsetSlider?.addEventListener("input", () => {
-  offsetMinutes = parseInt(timeOffsetSlider.value, 10) || 0;
-  updateClockDial(false);
-});
-document.getElementById("resetClockBtn")?.addEventListener("click", () => {
-  offsetMinutes = 0;
-  if (timeOffsetSlider) timeOffsetSlider.value = "0";
-  updateClockDial(true);
-});
-
 clockReady = true;
 updateClockDial(false);
-setInterval(() => { if (!document.hidden) updateClockDial(false); }, 1000);
+setInterval(() => { if (!document.hidden) updateClockDial(false); }, 15000);
 
 // 5. Subtle Bottom-Arrival Footer Bounce (triggers once on arrival)
 const footer = document.getElementById("siteFooter");
