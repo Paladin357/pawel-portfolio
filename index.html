@@ -8,13 +8,18 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <div class="ambient ambient-green" aria-hidden="true"></div>
+  <div class="ambient ambient-red" aria-hidden="true"></div>
+  <div class="ambient ambient-blue" aria-hidden="true"></div>
+
   <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
 
   <header class="site-header">
     <div class="container header-inner">
       <a href="#top" class="brand">
-        <span class="brand-mark" aria-hidden="true">PA</span>
+        <span class="brand-orb" aria-hidden="true">PA</span>
         <span class="brand-name">Pawel Assavedo</span>
+        <span class="brand-spinner" id="navSpinner" aria-hidden="true">⠋</span>
       </a>
 
       <nav class="main-nav" aria-label="Primary">
@@ -26,6 +31,7 @@
       </nav>
 
       <div class="header-actions">
+        <button id="motionToggle" class="icon-btn" type="button" aria-label="Pause or resume animations" title="Pause / Resume motion">⏸</button>
         <button id="langToggle" class="icon-btn" type="button" aria-label="Switch language">FR</button>
         <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle color theme">
           <span class="theme-label">Light</span>
@@ -37,13 +43,19 @@
   <main id="main">
     <!-- Hero -->
     <section id="top" class="hero container">
-      <div class="status-pill">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span data-i18n="heroStatus">Open to AI hackathons &amp; internships · Punjab, India</span>
+      <div class="hero-top-row">
+        <button type="button" class="status-morph" id="statusMorph" data-state="open" aria-live="polite">
+          <span class="morph-dot" aria-hidden="true"></span>
+          <span class="morph-spin" id="heroSpinner" aria-hidden="true">●──○</span>
+          <span id="statusMorphText" data-i18n="heroStatus">Open to AI hackathons &amp; internships · Punjab, India</span>
+        </button>
+
+        <span class="cli-wave" id="cliWave" aria-hidden="true">▁▃▅▇█▇▅▃</span>
       </div>
 
-      <h1 class="hero-title" data-i18n="heroTitle">
-        AI &amp; ML student building practical software, prototypes, and hackathon projects.
+      <h1 class="hero-title">
+        <span class="hero-line" data-i18n="heroTitleA">AI &amp; ML student building</span>
+        <span class="hero-highlight" id="decodeHeadline" data-i18n="heroTitleB">practical software, prototypes &amp; hackathon builds.</span>
       </h1>
 
       <p class="hero-lead" data-i18n="heroLead">
@@ -51,45 +63,52 @@
       </p>
 
       <div class="hero-cta">
-        <a class="btn btn-primary" href="#hackathons" data-i18n="ctaCert">View PromptWars Certificate</a>
-        <a class="btn btn-secondary" href="https://github.com/Paladin357" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a class="btn btn-red" href="#hackathons" data-i18n="ctaCert">View PromptWars Certificate</a>
+        <a class="btn btn-blue" href="https://github.com/Paladin357" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
         <a class="btn btn-secondary" href="https://linkedin.com/in/pawel-assavedo" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
         <a class="btn btn-secondary" href="mailto:assavedop@gmail.com">Email</a>
+        <button type="button" class="btn btn-ghost" id="replayDecodeBtn" data-i18n="replayFx">↻ Decode</button>
       </div>
+
       <p class="meta-line hero-submeta" data-i18n="heroMeta">
         Pre-Final Year · Languages: French (Native / Bilingual), English (Professional) · Open to Gurugram / Remote
       </p>
 
       <dl class="metrics-strip">
-        <div class="metric">
+        <div class="metric accent-red">
           <dt data-i18n="m1Label">Languages</dt>
           <dd data-i18n="m1Val">FR · EN</dd>
+          <span class="metric-bar" id="bar1" aria-hidden="true"></span>
         </div>
-        <div class="metric">
+        <div class="metric accent-blue">
           <dt data-i18n="m2Label">PSO-XGBoost Model</dt>
           <dd>0.912 AUC-ROC</dd>
+          <span class="metric-bar" id="bar2" aria-hidden="true"></span>
         </div>
-        <div class="metric">
+        <div class="metric accent-red">
           <dt data-i18n="m3Label">Epitech Benin Year 1</dt>
           <dd>20+ <span data-i18n="m3Unit">projects</span></dd>
+          <span class="metric-bar" id="bar3" aria-hidden="true"></span>
         </div>
-        <div class="metric">
+        <div class="metric accent-blue">
           <dt data-i18n="m4Label">PromptWars × MacBease</dt>
           <dd data-i18n="m4Val">Dec 2026</dd>
+          <span class="metric-bar" id="bar4" aria-hidden="true"></span>
         </div>
       </dl>
     </section>
 
     <!-- Hackathons & PromptWars Spotlight -->
     <section id="hackathons" class="section container">
-      <div class="section-head">
+      <div class="section-head head-row">
         <div>
           <p class="eyebrow" data-i18n="hackEyebrow">Hackathons &amp; Recognition</p>
           <h2 class="section-title" data-i18n="hackTitle">Featured Event: PromptWars × MacBease</h2>
         </div>
+        <button type="button" class="btn btn-ghost small-btn" id="toggleReceiptBtn" data-i18n="toggleReceipt">Compact view</button>
       </div>
 
-      <article class="spotlight">
+      <article class="spotlight" id="receiptCard">
         <div class="spotlight-media">
           <button type="button" class="cert-thumb-btn" id="openCertModal" aria-label="Open full-size PromptWars certificate">
             <img
@@ -103,21 +122,21 @@
 
         <div class="spotlight-body">
           <div class="tag-row">
-            <span class="tag accent">Google for Developers × H2S</span>
-            <span class="tag">MacBease</span>
+            <span class="tag tag-red">Google for Developers × H2S</span>
+            <span class="tag tag-blue">MacBease</span>
             <span class="tag">Vibe Coding</span>
           </div>
           <h3>PromptWars × MacBease Jalandhar</h3>
           <p class="meta-line">
             <span data-i18n="pwDate">December 10, 2026</span> · LPU, Jalandhar, Punjab, India
           </p>
-          <p data-i18n="pwDesc">
+          <p class="receipt-detail" data-i18n="pwDesc">
             Awarded a Certificate of Participation for actively engaging in the one-day vibe-coding hackathon and deploying a working AI prototype using Google Antigravity.
           </p>
           <div class="spotlight-actions">
-            <button type="button" class="btn btn-primary" id="openCertModalBtn" data-i18n="viewCert">Inspect Certificate</button>
+            <button type="button" class="btn btn-red" id="openCertModalBtn" data-i18n="viewCert">Inspect Certificate</button>
             <a
-              class="btn btn-secondary"
+              class="btn btn-blue"
               href="https://drive.google.com/file/d/1EKKZvuxOTv2g-uXWloJOJf0wm9ppCLNI/view?usp=drive_web"
               target="_blank"
               rel="noopener noreferrer"
@@ -128,9 +147,9 @@
       </article>
 
       <div class="hack-list">
-        <article class="hack-item">
+        <article class="hack-item border-blue">
           <div class="hack-top">
-            <span class="tag live" data-i18n="badgeActive">Registered · Solo</span>
+            <span class="tag tag-blue" data-i18n="badgeActive">Registered · Solo</span>
             <span class="mono-date">Dec 2026 – Jan 2027</span>
           </div>
           <h3>Open Agentic Web Challenge</h3>
@@ -139,9 +158,9 @@
           </p>
         </article>
 
-        <article class="hack-item">
+        <article class="hack-item border-red">
           <div class="hack-top">
-            <span class="tag live" data-i18n="badgeActive">Registered · Solo</span>
+            <span class="tag tag-red" data-i18n="badgeActive">Registered · Solo</span>
             <span class="mono-date">Dec 2026 – Feb 2027</span>
           </div>
           <h3>Bengaluru Hacks 2027</h3>
@@ -152,7 +171,7 @@
       </div>
     </section>
 
-    <!-- Projects -->
+    <!-- Projects with @benjix Adaptive Tabs + Animated File Tree -->
     <section id="projects" class="section container">
       <div class="section-head head-row">
         <div>
@@ -160,18 +179,37 @@
           <h2 class="section-title" data-i18n="projTitle">Projects</h2>
         </div>
 
-        <div class="filter-bar" role="group" aria-label="Filter projects">
+        <div class="filter-bar" role="group" aria-label="Filter projects (adaptive tabs)">
           <button class="filter-btn active" type="button" data-filter="all" data-i18n="fAll">All</button>
           <button class="filter-btn" type="button" data-filter="ai" data-i18n="fAi">AI &amp; ML</button>
           <button class="filter-btn" type="button" data-filter="systems" data-i18n="fSys">Systems &amp; CLI</button>
           <button class="filter-btn" type="button" data-filter="apps" data-i18n="fApps">Web &amp; Apps</button>
+          <button class="reset-tabs-btn" type="button" id="resetTabsBtn" aria-label="Reset adaptive tab sizes" title="Reset tab sizes">↺</button>
         </div>
+      </div>
+
+      <!-- Animated Repo File Tree (@benjix #8) -->
+      <div class="cli-tree-card">
+        <div class="tree-bar">
+          <button type="button" class="tree-toggle" id="treeToggle" aria-expanded="true">
+            <span id="treeChevron">▾</span>
+            <span class="tree-root">Paladin357/</span>
+          </button>
+          <span class="tree-status"><span id="treeSpinner" aria-hidden="true">◌</span> <span data-i18n="treeHint">live repo map</span></span>
+        </div>
+        <ul class="tree-kids" id="treeKids">
+          <li>├── <a href="https://github.com/Paladin357/pawel-portfolio" target="_blank" rel="noopener noreferrer">pawel-portfolio/</a> <span class="tree-note" data-i18n="t1">EN/FR · Benji motion · GitHub Pages</span></li>
+          <li>├── <a href="https://github.com/Paladin357/serena" target="_blank" rel="noopener noreferrer">serena/</a> <span class="tree-note" data-i18n="t2">AES-256-GCM steganography (Web + Android)</span></li>
+          <li>├── <a href="https://github.com/Paladin357/torlink" target="_blank" rel="noopener noreferrer">torlink/</a> <span class="tree-note" data-i18n="t3">TypeScript CLI / TUI fork</span></li>
+          <li>├── <a href="https://github.com/Paladin357/portfolio-hub" target="_blank" rel="noopener noreferrer">portfolio-hub/</a> <span class="tree-note" data-i18n="t4">Nexus Studio indie showcase</span></li>
+          <li>└── <span>geosound-studio/</span> <span class="tree-note" data-i18n="t5">Image-to-audio PWA + Android APK</span></li>
+        </ul>
       </div>
 
       <div class="projects-grid">
         <article class="card" data-category="ai">
           <div class="card-top">
-            <span class="tag accent">AI &amp; ML</span>
+            <span class="tag tag-red">AI &amp; ML</span>
             <span class="mono-date">May 2026</span>
           </div>
           <h3>PSO-Based XGBoost Loan Default Tuning</h3>
@@ -189,7 +227,7 @@
 
         <article class="card" data-category="apps">
           <div class="card-top">
-            <span class="tag">Security / App</span>
+            <span class="tag tag-blue">Security / App</span>
             <span class="mono-date">2026</span>
           </div>
           <h3>Serena v1.2.0</h3>
@@ -206,7 +244,7 @@
 
         <article class="card" data-category="apps">
           <div class="card-top">
-            <span class="tag">Creative / Audio</span>
+            <span class="tag tag-red">Creative / Audio</span>
             <span class="mono-date">2026</span>
           </div>
           <h3>GeoSound Studio</h3>
@@ -222,7 +260,7 @@
 
         <article class="card" data-category="systems">
           <div class="card-top">
-            <span class="tag">Algorithms</span>
+            <span class="tag tag-blue">Algorithms</span>
             <span class="mono-date">Apr – May 2026</span>
           </div>
           <h3>Sorting &amp; Graph Visualizer</h3>
@@ -239,7 +277,7 @@
 
         <article class="card" data-category="systems">
           <div class="card-top">
-            <span class="tag">CLI / Fork</span>
+            <span class="tag tag-red">CLI / Fork</span>
             <span class="mono-date">2026</span>
           </div>
           <h3>torlink</h3>
@@ -256,7 +294,7 @@
 
         <article class="card" data-category="apps">
           <div class="card-top">
-            <span class="tag">Web</span>
+            <span class="tag tag-blue">Web</span>
             <span class="mono-date">2026</span>
           </div>
           <h3>Nexus Studio — Portfolio Hub</h3>
@@ -273,7 +311,7 @@
 
         <article class="card" data-category="systems">
           <div class="card-top">
-            <span class="tag">Systems</span>
+            <span class="tag tag-red">Systems</span>
             <span class="mono-date">May 2024</span>
           </div>
           <h3>Minishell — Unix Shell in C</h3>
@@ -290,7 +328,7 @@
 
         <article class="card" data-category="systems">
           <div class="card-top">
-            <span class="tag">Systems</span>
+            <span class="tag tag-blue">Systems</span>
             <span class="mono-date">Feb 2024</span>
           </div>
           <h3>My_sokoban — Terminal Game</h3>
@@ -307,7 +345,7 @@
       </div>
     </section>
 
-    <!-- Education, Experience & Certifications -->
+    <!-- Education, Experience & Certifications with Hold-to-Expand (@benjix #3) -->
     <section id="credentials" class="section container">
       <div class="section-head">
         <p class="eyebrow" data-i18n="credEyebrow">Background</p>
@@ -364,7 +402,7 @@
 
         <div class="panel">
           <h3 class="panel-heading" data-i18n="certHeading">Certifications &amp; Training</h3>
-          <ul class="cert-list">
+          <ul class="cert-list collapsed" id="certList">
             <li>
               <div>
                 <h4>PromptWars × MacBease Jalandhar — Participation</h4>
@@ -379,21 +417,21 @@
               </div>
               <span class="mono-date">Sep – Oct 2026</span>
             </li>
-            <li>
+            <li class="extra-cert">
               <div>
                 <h4>Certificate of Appreciation</h4>
                 <p class="muted">Embassy of the Republic of Benin, New Delhi</p>
               </div>
               <span class="mono-date">Aug 2026</span>
             </li>
-            <li>
+            <li class="extra-cert">
               <div>
                 <h4>Introduction to AI &amp; ML MOOC</h4>
                 <p class="muted">Skillera · Cert. No: CER/TM/MAR/IAM/822</p>
               </div>
               <span class="mono-date">Apr 2025</span>
             </li>
-            <li>
+            <li class="extra-cert">
               <div>
                 <h4>C Programmer Certified</h4>
                 <p class="muted">Epitech</p>
@@ -401,83 +439,120 @@
               <span class="mono-date">Sep 2024</span>
             </li>
           </ul>
+
+          <button type="button" class="hold-btn" id="holdCertBtn" aria-expanded="false">
+            <span class="hold-fill" id="holdFill" aria-hidden="true"></span>
+            <span class="hold-label" id="holdLabel" data-i18n="holdExpand">Hold 0.6s (or press Enter) to show all 5</span>
+          </button>
         </div>
       </div>
     </section>
 
-    <!-- Skills -->
+    <!-- Skills as Interactive Stickers (@benjix #6) -->
     <section id="skills" class="section container">
-      <div class="section-head">
-        <p class="eyebrow" data-i18n="skillsEyebrow">Capabilities</p>
-        <h2 class="section-title" data-i18n="skillsTitle">Technical Stack</h2>
+      <div class="section-head head-row">
+        <div>
+          <p class="eyebrow" data-i18n="skillsEyebrow">Capabilities</p>
+          <h2 class="section-title" data-i18n="skillsTitle">Technical Stack</h2>
+        </div>
+        <p class="meta-line" data-i18n="stickerHint">Click stickers to pin matching skills</p>
       </div>
 
       <div class="skills-grid">
         <div class="skill-group">
           <h3 data-i18n="skLang">Languages</h3>
           <div class="tag-row">
-            <span class="tag">Python</span><span class="tag">C</span><span class="tag">C++</span>
-            <span class="tag">Java</span><span class="tag">JavaScript</span><span class="tag">Kotlin</span>
+            <button type="button" class="sticker" data-color="red">Python</button>
+            <button type="button" class="sticker" data-color="blue">C</button>
+            <button type="button" class="sticker" data-color="red">C++</button>
+            <button type="button" class="sticker" data-color="blue">Java</button>
+            <button type="button" class="sticker" data-color="red">JavaScript</button>
+            <button type="button" class="sticker" data-color="blue">Kotlin</button>
           </div>
         </div>
         <div class="skill-group">
           <h3 data-i18n="skCore">AI / ML &amp; Core</h3>
           <div class="tag-row">
-            <span class="tag">Machine Learning</span><span class="tag">XGBoost</span><span class="tag">PSO</span>
-            <span class="tag">DSA</span><span class="tag">OOP</span><span class="tag">Graph Algorithms</span>
-            <span class="tag">Vibe Coding</span>
+            <button type="button" class="sticker on" data-color="red">Machine Learning ✓</button>
+            <button type="button" class="sticker" data-color="blue">XGBoost</button>
+            <button type="button" class="sticker" data-color="red">PSO</button>
+            <button type="button" class="sticker" data-color="blue">DSA</button>
+            <button type="button" class="sticker" data-color="red">OOP</button>
+            <button type="button" class="sticker" data-color="blue">Graph Algorithms</button>
+            <button type="button" class="sticker on" data-color="blue">Vibe Coding ✓</button>
           </div>
         </div>
         <div class="skill-group">
           <h3 data-i18n="skFw">Frameworks &amp; Libraries</h3>
           <div class="tag-row">
-            <span class="tag">HTML / CSS</span><span class="tag">Node.js</span><span class="tag">Jetpack Compose</span>
-            <span class="tag">Pandas</span><span class="tag">NumPy</span><span class="tag">Matplotlib</span><span class="tag">Ncurses</span>
+            <button type="button" class="sticker" data-color="blue">HTML / CSS</button>
+            <button type="button" class="sticker" data-color="red">Node.js</button>
+            <button type="button" class="sticker" data-color="blue">Jetpack Compose</button>
+            <button type="button" class="sticker" data-color="red">Pandas</button>
+            <button type="button" class="sticker" data-color="blue">NumPy</button>
+            <button type="button" class="sticker" data-color="red">Matplotlib</button>
+            <button type="button" class="sticker" data-color="blue">Ncurses</button>
           </div>
         </div>
         <div class="skill-group">
           <h3 data-i18n="skTools">Tools &amp; Platforms</h3>
           <div class="tag-row">
-            <span class="tag">Git</span><span class="tag">GitHub</span><span class="tag">Docker</span>
-            <span class="tag">MySQL / DBMS</span><span class="tag">Linux (Fedora)</span><span class="tag">Android Studio</span>
-            <span class="tag">AutoCAD</span><span class="tag">Google Antigravity</span>
+            <button type="button" class="sticker" data-color="red">Git</button>
+            <button type="button" class="sticker" data-color="blue">GitHub</button>
+            <button type="button" class="sticker" data-color="red">Docker</button>
+            <button type="button" class="sticker" data-color="blue">MySQL / DBMS</button>
+            <button type="button" class="sticker" data-color="red">Linux (Fedora)</button>
+            <button type="button" class="sticker" data-color="blue">Android Studio</button>
+            <button type="button" class="sticker" data-color="red">AutoCAD</button>
+            <button type="button" class="sticker on" data-color="red">Google Antigravity ✓</button>
           </div>
         </div>
         <div class="skill-group">
           <h3 data-i18n="skCreative">Creative &amp; Languages</h3>
           <div class="tag-row">
-            <span class="tag">Clip Studio Paint</span><span class="tag">Sketching</span>
-            <span class="tag">Artistic Abilities</span><span class="tag">Cultural Awareness</span>
-            <span class="tag">French (Native)</span><span class="tag">English (Professional)</span>
+            <button type="button" class="sticker" data-color="red">Clip Studio Paint</button>
+            <button type="button" class="sticker" data-color="blue">Sketching</button>
+            <button type="button" class="sticker" data-color="red">Artistic Abilities</button>
+            <button type="button" class="sticker" data-color="blue">Cultural Awareness</button>
+            <button type="button" class="sticker" data-color="red">French (Native)</button>
+            <button type="button" class="sticker" data-color="blue">English (Professional)</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Contact -->
+    <!-- Contact with @benjix Typing Dots (#2) & Pull Trigger (#7) -->
     <section id="contact" class="section container">
       <div class="contact-card">
-        <div>
+        <div class="contact-copy">
           <p class="eyebrow" data-i18n="contactEyebrow">Get in touch</p>
           <h2 class="section-title" data-i18n="contactTitle">Let's build something useful.</h2>
           <p class="muted" data-i18n="contactText">
             Available for AI &amp; software hackathons, collaborative prototypes, and internship opportunities.
           </p>
+
+          <div class="typing-box">
+            <label for="pingInput" class="sr-only" data-i18n="pingLabel">Draft a quick note</label>
+            <input id="pingInput" type="text" maxlength="64" placeholder="Type a quick note to draft an email…" data-i18n-placeholder="pingPlaceholder" />
+            <div class="dots-strip" id="dotsStrip" aria-hidden="true"></div>
+          </div>
         </div>
+
         <div class="contact-links">
-          <a class="btn btn-primary" href="mailto:assavedop@gmail.com">assavedop@gmail.com</a>
+          <button type="button" class="btn btn-red pull-btn" id="pullPingBtn" data-i18n="pullPing">↓ Ping Pawel</button>
+          <a class="btn btn-blue" href="mailto:assavedop@gmail.com">assavedop@gmail.com</a>
           <a class="btn btn-secondary" href="https://linkedin.com/in/pawel-assavedo" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
           <a class="btn btn-secondary" href="https://github.com/Paladin357" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           <a class="btn btn-secondary" href="https://www.instagram.com/paladin_des_mots/" target="_blank" rel="noopener noreferrer">@paladin_des_mots ↗</a>
-          <button type="button" class="btn btn-secondary" id="printBtn" data-i18n="printBtn">Print / Save PDF</button>
+          <button type="button" class="btn btn-ghost" id="printBtn" data-i18n="printBtn">Print / Save PDF</button>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer container">
-    <span>© 2026 Pawel Assavedo</span>
-    <span class="muted">LPU, Punjab · Cotonou, Benin</span>
+    <span>© 2026 Pawel Assavedo · LPU, Punjab · Cotonou, Benin</span>
+    <span class="muted">Motion primitives: <a href="THIRD_PARTY_LICENSES.txt" class="inline-link">benjilx/cli-kit (MIT · Ben Gordon)</a></span>
   </footer>
 
   <!-- Certificate Lightbox -->
