@@ -32,12 +32,13 @@
         <div class="clock-pair">
           <button id="skyDialBtn" class="sky-dial" type="button" data-pointer="circle" aria-expanded="false" aria-controls="clockPanel" aria-label="Open interactive dual-timezone clock (India and Benin)">
             <span class="dial-face" id="dialFace" aria-hidden="true">
+              <span class="dial-blur" id="dialBlur"></span>
               <span class="dial-hand dial-hour" id="dialHour"></span>
               <span class="dial-hand dial-min" id="dialMin"></span>
             </span>
           </button>
-          <button id="tzToggle" class="tz-readout" type="button" aria-expanded="false" aria-controls="clockPanel" aria-label="Open India and Benin live clocks">
-            <span id="tzLabel">IST --:--</span>
+          <button id="tzToggle" class="tz-readout" type="button" aria-expanded="false" aria-controls="clockPanel" aria-label="Hover to peek Benin/India time with matrix effect; click to open full dual clocks">
+            <span id="tzLabel">IN · India --:--</span>
           </button>
 
           <div id="clockPanel" class="clock-panel" role="dialog" aria-label="India and Benin live clocks" hidden>
@@ -59,7 +60,7 @@
               </div>
               <div class="cp-info">
                 <div class="cp-row-top">
-                  <strong data-i18n="cpInCity">Jalandhar · India (LPU)</strong>
+                  <strong data-i18n="cpInCity">IN · India — Jalandhar (LPU)</strong>
                   <span class="tag" id="phaseIn">Night</span>
                 </div>
                 <div class="cp-time" id="timeIn">--:--:--</div>
@@ -80,7 +81,7 @@
               </div>
               <div class="cp-info">
                 <div class="cp-row-top">
-                  <strong data-i18n="cpBjCity">Cotonou · Benin (Epitech)</strong>
+                  <strong data-i18n="cpBjCity">BJ · Benin — Cotonou (Epitech)</strong>
                   <span class="tag" id="phaseBj">Day</span>
                 </div>
                 <div class="cp-time" id="timeBj">--:--:--</div>

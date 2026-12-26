@@ -102,8 +102,8 @@ const i18n = {
     pullSent: "✦ Ready to send!",
     printBtn: "Print / Save PDF",
     cpTitle: "Live Dual Clocks",
-    cpInCity: "Jalandhar · India (LPU)",
-    cpBjCity: "Cotonou · Benin (Epitech)",
+    cpInCity: "IN · India — Jalandhar (LPU)",
+    cpBjCity: "BJ · Benin — Cotonou (Epitech)",
     cpPin: "Pin",
     cpPinned: "Pinned",
     cpDiff: "India is 4h 30m ahead of Benin",
@@ -215,8 +215,8 @@ const i18n = {
     pullSent: "✦ Prêt à envoyer !",
     printBtn: "Imprimer / Enregistrer PDF",
     cpTitle: "Horloges en direct",
-    cpInCity: "Jalandhar · Inde (LPU)",
-    cpBjCity: "Cotonou · Bénin (Epitech)",
+    cpInCity: "IN · Inde — Jalandhar (LPU)",
+    cpBjCity: "BJ · Bénin — Cotonou (Epitech)",
     cpPin: "Épingler",
     cpPinned: "Épinglée",
     cpDiff: "L'Inde a 4h30 d'avance sur le Bénin",
@@ -362,45 +362,82 @@ const holdLabel = document.getElementById("holdLabel");
 let holdRaf = 0, holdStart = 0, holdClearTimer = 0, certsExpanded = false;
 let holdGrid = null;
 
+function isPointInsideCapsule(px, py, w, h, inset) {
+  const r = h / 2;
+  const maxR = Math.max(0, r - inset);
+  const clampedX = Math.max(r, Math.min(w - r, px));
+  const dx = px - clampedX;
+  const dy = py - r;
+  return (dx * dx + dy * dy) <= (maxR * maxR);
+}
+
 function buildHoldGrid() {
   if (!holdFill || !holdCtx) return null;
-  const r = holdBtn.getBoundingClientRect();
-  const w = Math.max(1, Math.round(r.width));
-  const h = Math.max(1, Math.round(r.height));
+  const w = Math.max(1, Math.round(holdFill.clientWidth || holdBtn.clientWidth));
+  const h = Math.max(1, Math.round(holdFill.clientHeight || holdBtn.clientHeight));
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   holdFill.width = Math.round(w * dpr);
   holdFill.height = Math.round(h * dpr);
   holdCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  const cell = 10;
+  const cell = 9;
   const gap = 2;
   const size = cell - gap;
-  const cols = Math.ceil(w / cell);
-  const rows = Math.max(1, Math.floor((h - gap) / cell));
+  const inset = 5; // strict safety margin so no pixel touches/escapes the rounded pill contour
+  const cols = Math.floor((w - inset * 2) / cell);
+  const rows = Math.max(1, Math.floor((h - inset * 2) / cell));
+  const offsetX = Math.round((w - (cols * cell - gap)) / 2);
   const offsetY = Math.round((h - (rows * cell - gap)) / 2);
 
-  const cs = getComputedStyle(html);
-  const blue = cs.getPropertyValue("--blue").trim() || "#0a84ff";
-  const lime = cs.getPropertyValue("--accent").trim() || "#9be500";
-  const orange = cs.getPropertyValue("--clock-orange").trim() || "#ff9500";
+  // Strictly Javi-inspired blue / gray / black outline palette
+  const isLight = html.getAttribute("data-theme") === "light";
+  const palette = isLight
+    ? ["#0066cc", "#0a84ff", "#0066cc", "#58585f", "#8a8a92", "#0a0a0c"]
+    : ["#0a84ff", "#3d9bff", "#0a84ff", "#8e8e96", "#58585f", "#050507"];
 
-  const cells = [];
+  const raw = [];
+  let minX = Infinity, maxX = -Infinity;
   for (let c = 0; c < cols; c++) {
     for (let row = 0; row < rows; row++) {
+      const x = offsetX + c * cell;
+      const y = offsetY + row * cell;
+      // Only include pixels whose all 4 corners lie strictly inside the capsule
+      const fits =
+        isPointInsideCapsule(x, y, w, h, inset) &&
+        isPointInsideCapsule(x + size, y, w, h, inset) &&
+        isPointInsideCapsule(x, y + size, w, h, inset) &&
+        isPointInsideCapsule(x + size, y + size, w, h, inset);
+      if (!fits) continue;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
       const n = hash(c, row);
-      const tone = hash(c + 31, row + 17);
-      const color = tone > 0.80 ? orange : (tone > 0.56 ? lime : blue);
-      const threshold = (c / Math.max(1, cols - 1)) * 0.74 + n * 0.22;
-      cells.push({
-        x: c * cell + gap,
-        y: offsetY + row * cell,
-        size,
-        color,
-        threshold,
-      });
+      const tone = Math.floor(hash(c + 31, row + 17) * palette.length);
+      raw.push({ x, y, size, color: palette[tone], n });
     }
   }
+  const spanX = Math.max(1, maxX - minX);
+  const cells = raw.map((px) => ({
+    x: px.x,
+    y: px.y,
+    size: px.size,
+    color: px.color,
+    threshold: ((px.x - minX) / spanX) * 0.76 + px.n * 0.20,
+  }));
   return { w, h, cells };
+}
+
+function clipCapsule(ctx, w, h) {
+  const r = h / 2;
+  ctx.beginPath();
+  if (typeof ctx.roundRect === "function") {
+    ctx.roundRect(0.5, 0.5, w - 1, h - 1, r);
+  } else {
+    ctx.arc(r, r, r - 0.5, Math.PI / 2, Math.PI * 1.5);
+    ctx.lineTo(w - r, 0.5);
+    ctx.arc(w - r, r, r - 0.5, -Math.PI / 2, Math.PI / 2);
+    ctx.closePath();
+  }
+  ctx.clip();
 }
 
 function drawHoldPixels(p) {
@@ -409,21 +446,24 @@ function drawHoldPixels(p) {
   holdCtx.clearRect(0, 0, w, h);
   if (p <= 0) return;
 
+  holdCtx.save();
+  clipCapsule(holdCtx, w, h);
   holdCtx.lineWidth = 1.25;
   for (let i = 0; i < cells.length; i++) {
     const px = cells[i];
     const diff = p - px.threshold;
     if (diff < 0) continue;
     const edge = Math.min(1, diff / 0.14);
-    const scale = 0.55 + edge * 0.45;
+    const scale = 0.58 + edge * 0.42;
     const s = px.size * scale;
     const ox = px.x + (px.size - s) / 2;
     const oy = px.y + (px.size - s) / 2;
-    // Transparent pixel interior — crisp colored outline only
-    holdCtx.globalAlpha = edge < 1 ? 0.98 : 0.78;
+    // Strictly transparent pixel interior — blue / gray / black outline only
+    holdCtx.globalAlpha = edge < 1 ? 1 : 0.85;
     holdCtx.strokeStyle = px.color;
     holdCtx.strokeRect(Math.round(ox) + 0.5, Math.round(oy) + 0.5, Math.max(1, Math.round(s) - 1), Math.max(1, Math.round(s) - 1));
   }
+  holdCtx.restore();
   holdCtx.globalAlpha = 1;
 }
 
@@ -747,10 +787,11 @@ if (enableSpringPointer && cursorEl) {
         sx.target = mx; sy.target = my;
         so.target = inNative ? 0 : (isDown ? 1 : 0.9);
       }
-      if (isDown && !hoveredEl?.dataset?.pointer) {
-        sc.target = 0.96;
+      if (isDown && hoveredEl && document.body.contains(hoveredEl)) {
+        const wNow = hoveredEl.getBoundingClientRect().width;
+        sc.target = wNow > 160 ? 0.992 : (hoveredEl.dataset.pointer ? 0.975 : 0.965);
       } else if (isDown) {
-        sc.target = 0.975;
+        sc.target = 0.96;
       } else {
         sc.target = 1;
       }
@@ -843,14 +884,16 @@ document.querySelectorAll(".glitch-word").forEach((el) => {
 
 // 4. Interactive Dual-Timezone 24h Sky-Dial Clocks (India IST / Benin WAT)
 const ZONES = [
-  { code: "IST", tz: "Asia/Kolkata", city: "Jalandhar", faceId: "dialFaceIn", hId: "dialHourIn", mId: "dialMinIn", sId: "dialSecIn", timeId: "timeIn", dateId: "dateIn", phaseId: "phaseIn", cardId: "zoneIndia" },
-  { code: "WAT", tz: "Africa/Porto-Novo", city: "Cotonou", faceId: "dialFaceBj", hId: "dialHourBj", mId: "dialMinBj", sId: "dialSecBj", timeId: "timeBj", dateId: "dateBj", phaseId: "phaseBj", cardId: "zoneBenin" },
+  { code: "IST", cc: "IN", en: "India", fr: "Inde", tz: "Asia/Kolkata", city: "Jalandhar", faceId: "dialFaceIn", hId: "dialHourIn", mId: "dialMinIn", sId: "dialSecIn", timeId: "timeIn", dateId: "dateIn", phaseId: "phaseIn", cardId: "zoneIndia" },
+  { code: "WAT", cc: "BJ", en: "Benin", fr: "Bénin", tz: "Africa/Porto-Novo", city: "Cotonou", faceId: "dialFaceBj", hId: "dialHourBj", mId: "dialMinBj", sId: "dialSecBj", timeId: "timeBj", dateId: "dateBj", phaseId: "phaseBj", cardId: "zoneBenin" },
 ];
 let zoneIdx = 0;
+let peekIdx = null; // non-null while hovering header clock to preview the other country with matrix motion
 let offsetMinutes = 0;
 let use12h = (() => { try { return localStorage.getItem("pa-12h") === "1"; } catch (_) { return false; } })();
 
 const dialFace = document.getElementById("dialFace");
+const dialBlur = document.getElementById("dialBlur");
 const dialHour = document.getElementById("dialHour");
 const dialMin = document.getElementById("dialMin");
 const tzLabel = document.getElementById("tzLabel");
@@ -862,6 +905,120 @@ const timeOffsetSlider = document.getElementById("timeOffsetSlider");
 const scrubReadout = document.getElementById("scrubReadout");
 const SCRAMBLE = "0123456789ABCDEFX/#*+_-:=<>";
 let scrambleTimer = 0;
+
+// javii.es 24h Sky-Dial timewarp physics (up to 21,600 s/s + conic blur arc + 1.42x scale spring)
+let dialHovered = false;
+let dialTimeSec = 0;   // animated virtual seconds in day (continuous while spinning)
+let dialTargetSec = 0; // real seconds for active (pinned or peeked) zone
+let dialVel = 0;       // s/s
+let dialScale = 1;
+let dialScaleV = 0;
+let dialRaf = 0;
+let dialLastT = 0;
+
+function lerp(a, b, t) { return a + (b - a) * t; }
+function lerpRgb(c1, c2, t) {
+  return `rgb(${Math.round(lerp(c1[0], c2[0], t))}, ${Math.round(lerp(c1[1], c2[1], t))}, ${Math.round(lerp(c1[2], c2[2], t))})`;
+}
+
+// Continuous 24h sky color interpolation (dawn / day / dusk / night)
+function smoothSkyGradient(hourFloat) {
+  const h = ((hourFloat % 24) + 24) % 24;
+  const stops = [
+    { h: 0,  top: [20, 32, 58],   bot: [10, 10, 12] },
+    { h: 5,  top: [44, 34, 68],   bot: [10, 10, 12] },
+    { h: 6.5,top: [255, 149, 0],  bot: [59, 39, 77] },
+    { h: 9,  top: [10, 132, 255], bot: [22, 54, 92] },
+    { h: 15, top: [36, 148, 255], bot: [20, 48, 84] },
+    { h: 17.5,top:[255, 107, 43], bot: [43, 35, 64] },
+    { h: 19.5,top:[28, 44, 74],   bot: [10, 10, 12] },
+    { h: 24, top: [20, 32, 58],   bot: [10, 10, 12] },
+  ];
+  let a = stops[0], b = stops[stops.length - 1];
+  for (let i = 0; i < stops.length - 1; i++) {
+    if (h >= stops[i].h && h <= stops[i + 1].h) { a = stops[i]; b = stops[i + 1]; break; }
+  }
+  const t = b.h === a.h ? 0 : (h - a.h) / (b.h - a.h);
+  return `radial-gradient(circle at 35% 30%, ${lerpRgb(a.top, b.top, t)}, ${lerpRgb(a.bot, b.bot, t)} 72%)`;
+}
+
+function paintHeaderDial(sec, scaleVal, blurSpeed) {
+  const daySec = ((sec % 86400) + 86400) % 86400;
+  const hourFloat = daySec / 3600;
+  const hDeg = (daySec / 43200) * 360;
+  const mDeg = (daySec / 3600) * 360;
+  if (dialHour) dialHour.style.transform = `rotate(${hDeg.toFixed(1)}deg)`;
+  if (dialMin) dialMin.style.transform = `rotate(${mDeg.toFixed(1)}deg)`;
+  if (dialFace) {
+    dialFace.style.background = smoothSkyGradient(hourFloat);
+    dialFace.style.transform = `scale(${scaleVal.toFixed(3)})`;
+  }
+  if (dialBlur) {
+    const ratio = Math.min(1, Math.abs(blurSpeed) / 21600);
+    const arc = Math.min(160, ratio * 160);
+    if (arc > 1) {
+      const head = ((mDeg % 360) + 360) % 360;
+      const start = ((head - arc) % 360 + 360) % 360;
+      dialBlur.style.background = `conic-gradient(from ${start.toFixed(1)}deg, transparent 0deg, rgba(250, 250, 250, ${(ratio * 0.42).toFixed(3)}) ${arc.toFixed(1)}deg, transparent ${(arc + 0.5).toFixed(1)}deg)`;
+      dialBlur.style.opacity = ratio.toFixed(3);
+    } else {
+      dialBlur.style.opacity = "0";
+    }
+  }
+}
+
+function stepHeaderDial(now) {
+  const dt = Math.min(0.05, Math.max(0.001, (now - dialLastT) / 1000));
+  dialLastT = now;
+
+  if (paused) {
+    dialHovered = false;
+    dialVel = 0;
+    dialScale = 1;
+    dialScaleV = 0;
+    dialTimeSec = dialTargetSec;
+    paintHeaderDial(dialTimeSec, 1, 0);
+    dialRaf = 0;
+    return;
+  }
+
+  // Scale spring: k=300, d=19 toward 1.42x on hover
+  const scaleTarget = dialHovered ? 1.42 : 1;
+  dialScaleV += (-300 * (dialScale - scaleTarget) - 19 * dialScaleV) * dt;
+  dialScale += dialScaleV * dt;
+
+  if (dialHovered) {
+    // Accelerate hands rapidly forward up to 21,600 s/s (6h per second)
+    dialVel += (21600 - dialVel) * Math.min(1, dt * 4.5);
+    dialTimeSec += dialVel * dt;
+    paintHeaderDial(dialTimeSec, dialScale, dialVel);
+    dialRaf = requestAnimationFrame(stepHeaderDial);
+  } else {
+    // Spring back to nearest 12h (43200s) cycle matching real time: k=49, d=14
+    const cycle = 43200;
+    const diff = ((dialTargetSec - dialTimeSec) % cycle + cycle * 1.5) % cycle - cycle * 0.5;
+    dialVel += (49 * diff - 14 * dialVel) * dt;
+    dialTimeSec += dialVel * dt;
+    paintHeaderDial(dialTimeSec, dialScale, dialVel);
+    const settled = Math.abs(diff) < 8 && Math.abs(dialVel) < 16 && Math.abs(dialScale - 1) < 0.004 && Math.abs(dialScaleV) < 0.02;
+    if (settled) {
+      dialTimeSec = dialTargetSec;
+      dialVel = 0;
+      dialScale = 1;
+      dialScaleV = 0;
+      paintHeaderDial(dialTimeSec, 1, 0);
+      dialRaf = 0;
+    } else {
+      dialRaf = requestAnimationFrame(stepHeaderDial);
+    }
+  }
+}
+
+function kickHeaderDial() {
+  if (dialRaf || paused || reduced) return;
+  dialLastT = performance.now();
+  dialRaf = requestAnimationFrame(stepHeaderDial);
+}
 
 function skyGradientForHour(hh) {
   if (hh >= 5 && hh < 7) return "radial-gradient(circle at 35% 30%, #ff9500, #3b274d 68%, #0a0a0c)";
@@ -895,17 +1052,21 @@ function getZoneSnapshot(zone, refDate) {
   const fullTime = new Intl.DateTimeFormat("en-US", {
     timeZone: zone.tz, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: use12h,
   }).format(refDate).replace(/^24:/, "00:");
-  return { hh, mm, ss, dateText, shortText: `${zone.code} ${shortTime}`, fullTime };
+  const country = currentLang === "fr" ? zone.fr : zone.en;
+  return { hh, mm, ss, dateText, shortText: `${zone.cc} · ${country} ${shortTime}`, fullTime };
 }
 
 function updateClockDial(scramble = false) {
   const refDate = new Date(Date.now() + offsetMinutes * 60000);
-  const pinned = ZONES[zoneIdx];
-  const pSnap = getZoneSnapshot(pinned, refDate);
+  const displayIdx = peekIdx !== null ? peekIdx : zoneIdx;
+  const shown = ZONES[displayIdx];
+  const pSnap = getZoneSnapshot(shown, refDate);
 
-  if (dialHour) dialHour.style.transform = `rotate(${(((pSnap.hh % 12) + pSnap.mm / 60) * 30).toFixed(1)}deg)`;
-  if (dialMin) dialMin.style.transform = `rotate(${(pSnap.mm * 6).toFixed(1)}deg)`;
-  if (dialFace) dialFace.style.background = skyGradientForHour(pSnap.hh);
+  dialTargetSec = pSnap.hh * 3600 + pSnap.mm * 60 + pSnap.ss;
+  if (!dialRaf && !dialHovered) {
+    dialTimeSec = dialTargetSec;
+    paintHeaderDial(dialTimeSec, 1, 0);
+  }
 
   // Update both full clocks inside the interactive popover
   ZONES.forEach((z, idx) => {
@@ -957,11 +1118,11 @@ function updateClockDial(scramble = false) {
     let out = "";
     for (let i = 0; i < pSnap.shortText.length; i++) {
       const ch = pSnap.shortText[i];
-      out += (i < frame || ch === " " || ch === ":") ? ch : SCRAMBLE[(i * 7 + frame * 3) % SCRAMBLE.length];
+      out += (i < frame || ch === " " || ch === ":" || ch === "·") ? ch : SCRAMBLE[(i * 7 + frame * 3) % SCRAMBLE.length];
     }
     tzLabel.textContent = out;
     if (frame >= pSnap.shortText.length) { clearInterval(scrambleTimer); tzLabel.textContent = pSnap.shortText; }
-  }, 36);
+  }, 30);
 }
 
 function setClockPanel(open) {
@@ -969,7 +1130,40 @@ function setClockPanel(open) {
   clockPanel.hidden = !open;
   skyDialBtn.setAttribute("aria-expanded", String(open));
   tzToggle.setAttribute("aria-expanded", String(open));
-  if (open) updateClockDial(false);
+  if (open) {
+    peekIdx = null;
+    dialHovered = false;
+    updateClockDial(false);
+    kickHeaderDial();
+  }
+}
+
+const clockPair = document.querySelector(".clock-pair");
+if (clockPair) {
+  const triggerHoverPeek = () => {
+    if (clockPanel && !clockPanel.hidden) return;
+    if (peekIdx !== null) return;
+    peekIdx = (zoneIdx + 1) % ZONES.length;
+    dialHovered = !paused && !reduced;
+    updateClockDial(true);
+    kickHeaderDial();
+  };
+  const endHoverPeek = () => {
+    if (peekIdx === null && !dialHovered) return;
+    peekIdx = null;
+    dialHovered = false;
+    updateClockDial(true);
+    kickHeaderDial();
+  };
+  [skyDialBtn, tzToggle].forEach((b) => {
+    if (!b) return;
+    b.addEventListener("pointerenter", triggerHoverPeek);
+    b.addEventListener("focus", triggerHoverPeek);
+  });
+  clockPair.addEventListener("pointerleave", endHoverPeek);
+  clockPair.addEventListener("focusout", (e) => {
+    if (!clockPair.contains(e.relatedTarget)) endHoverPeek();
+  });
 }
 
 [skyDialBtn, tzToggle].forEach((b) => {

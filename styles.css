@@ -469,6 +469,8 @@ p { margin: 0; }
   position: absolute; inset: 0;
   width: 100%; height: 100%;
   display: block;
+  border-radius: inherit;
+  overflow: hidden;
   pointer-events: none;
 }
 .hold-label {
@@ -655,7 +657,7 @@ a:hover .glitch-word .glitch-ch::before {
   transition: transform 200ms var(--ease), border-color 180ms var(--ease);
 }
 .sky-dial:hover, .sky-dial:focus-visible {
-  transform: scale(1.05); border-color: var(--border-strong); outline: none;
+  border-color: var(--border-strong); outline: none;
 }
 .dial-face {
   display: block;
@@ -664,6 +666,13 @@ a:hover .glitch-word .glitch-ch::before {
   background: radial-gradient(circle at 35% 30%, #2b3f66, #0a0a0c 72%);
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.14);
+  transform-origin: center;
+  will-change: transform, background;
+}
+.dial-blur {
+  position: absolute; inset: 0; border-radius: 50%;
+  opacity: 0; pointer-events: none;
+  mix-blend-mode: screen;
 }
 .dial-face.dial-lg { width: 46px; height: 46px; }
 .cp-dial-wrap { display: grid; place-items: center; width: 46px; height: 46px; }
@@ -678,11 +687,12 @@ a:hover .glitch-word .glitch-ch::before {
 .dial-lg .dial-min { width: 2px; height: 17px; margin-left: -1px; }
 
 .tz-readout {
-  min-height: 44px; padding: 0.3rem 0.8rem;
+  min-height: 44px; min-width: 158px; padding: 0.3rem 0.9rem;
   border-radius: 999px; border: 1px solid var(--border);
   background: var(--surface); color: var(--text);
   font-family: var(--font-mono); font-size: 0.76rem;
   font-variant-numeric: tabular-nums;
+  text-align: center;
   cursor: pointer; white-space: nowrap;
   transition: border-color 180ms var(--ease), color 180ms var(--ease);
 }
