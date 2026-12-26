@@ -45,7 +45,7 @@ const i18n = {
     fAi: "AI & ML",
     fSys: "Systems & CLI",
     fApps: "Web & Apps",
-    treeHint: "live repo map",
+    treeHint: "repo map",
     t1: "EN/FR · Benji motion · GitHub Pages",
     t2: "AES-256-GCM steganography (Web + Android)",
     t3: "TypeScript CLI / TUI fork",
@@ -204,14 +204,7 @@ const i18n = {
   },
 };
 
-// Exact MIT frames from benjilx/cli-kit/spinners.json (Copyright (c) 2026 Ben Gordon)
-const SPINNERS = {
-  planning: ["⠋","⠙","⠹","⠸","⠼","⠴","⠦","⠧","⠇","⠏"],
-  connecting: ["●──○","○•─○","○─•○","○──●","○──●","○─•○","○•─○","●──○"],
-  thinking: ["◌","○","◎","◉","◉","◎","○","◌"],
-  streaming: ["▁▃▅▇","▃▅▇█","▅▇█▇","▇█▇▅","█▇▅▃","▇▅▃▁","▅▃▁▃","▃▁▃▅"],
-  bar: ["▓░░░░░░░", "▓▓░░░░░░", "▓▓▓░░░░░", "▓▓▓▓░░░░", "▓▓▓▓▓░░░", "▓▓▓▓▓▓░░", "▓▓▓▓▓▓▓░", "▓▓▓▓▓▓▓▓"],
-};
+// Exact noise alphabet from benjilx/cli-kit/print.js (Copyright (c) 2026 Ben Gordon)
 const NOISE = "#%&$?!/<>*+=";
 
 const html = document.documentElement;
@@ -422,20 +415,66 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !certMod
 // Print / PDF
 document.getElementById("printBtn").addEventListener("click", () => window.print());
 
-// Decode replay button
+// One-shot Benji print.js "decode" reveal only (no idle looping spinners or bouncing bars)
+let decodeRaf = 0;
+let lastDecodeFrame = 0;
 const decodeHeadline = document.getElementById("decodeHeadline");
+
+function runDecodeOnce() {
+  cancelAnimationFrame(decodeRaf);
+  const target = currentDict().heroTitleB;
+  if (paused || document.hidden) {
+    decodeHeadline.textContent = target;
+    return;
+  }
+  decodeT0 = performance.now();
+  const duration = 0.25 + target.length * 0.022;
+  const step = (now) => {
+    if (paused || document.hidden) {
+      decodeHeadline.textContent = target;
+      return;
+    }
+    const elapsed = (now - decodeT0) / 1000;
+    if (elapsed >= duration) {
+      decodeHeadline.textContent = target;
+      return;
+    }
+    if (now - lastDecodeFrame >= 45) {
+      lastDecodeFrame = now;
+      const f = Math.floor(now / 60);
+      let out = "";
+      for (let i = 0; i < target.length; i++) {
+        const ch = target[i];
+        if (ch === " " || elapsed > 0.08 + i * 0.02) {
+          out += esc(ch);
+        } else {
+          const n = NOISE[Math.floor(hash(i, f) * NOISE.length)];
+          const cls = hash(i + 17, f) > 0.5 ? "fx-red" : "fx-blue";
+          out += `<span class="${cls}">${esc(n)}</span>`;
+        }
+      }
+      decodeHeadline.innerHTML = out;
+    }
+    decodeRaf = requestAnimationFrame(step);
+  };
+  decodeRaf = requestAnimationFrame(step);
+}
+
 document.getElementById("replayDecodeBtn").addEventListener("click", () => {
   if (paused) {
     paused = false;
     motionToggle.textContent = "⏸";
   }
-  decodeT0 = performance.now();
+  runDecodeOnce();
 });
 
 motionToggle.addEventListener("click", () => {
   paused = !paused;
   motionToggle.textContent = paused ? "▶" : "⏸";
-  if (paused) decodeHeadline.textContent = currentDict().heroTitleB;
+  if (paused) {
+    cancelAnimationFrame(decodeRaf);
+    decodeHeadline.textContent = currentDict().heroTitleB;
+  }
 });
 if (paused) motionToggle.textContent = "▶";
 
@@ -445,59 +484,7 @@ const savedLang = (() => { try { return localStorage.getItem("pa-lang"); } catch
 applyTheme(savedTheme === "light" ? "light" : "dark");
 applyLang(savedLang === "fr" ? "fr" : "en");
 themeToggle.addEventListener("click", () => applyTheme(html.getAttribute("data-theme") === "dark" ? "light" : "dark"));
-langToggle.addEventListener("click", () => applyLang(currentLang === "en" ? "fr" : "en"));
+langToggle.addEventListener("click", () => { applyLang(currentLang === "en" ? "fr" : "en"); runDecodeOnce(); });
 
-// Single shared Benji animation loop (paused on document.hidden or prefers-reduced-motion)
-const navSpinner = document.getElementById("navSpinner");
-const heroSpinner = document.getElementById("heroSpinner");
-const treeSpinner = document.getElementById("treeSpinner");
-const cliWave = document.getElementById("cliWave");
-const bars = [
-  { el: document.getElementById("bar1"), phase: 0 },
-  { el: document.getElementById("bar2"), phase: 2 },
-  { el: document.getElementById("bar3"), phase: 4 },
-  { el: document.getElementById("bar4"), phase: 6 },
-];
-let lastTick = 0;
-
-function tick(now) {
-  if (!paused && !document.hidden && now - lastTick >= 95) {
-    lastTick = now;
-    const f = Math.floor(now / 100);
-    navSpinner.textContent = SPINNERS.planning[f % SPINNERS.planning.length];
-    heroSpinner.textContent = SPINNERS.connecting[f % SPINNERS.connecting.length];
-    treeSpinner.textContent = SPINNERS.thinking[Math.floor(f / 2) % SPINNERS.thinking.length];
-    const wA = SPINNERS.streaming[f % SPINNERS.streaming.length];
-    const wB = SPINNERS.streaming[(f + 3) % SPINNERS.streaming.length];
-    cliWave.textContent = wA + wB;
-    bars.forEach(({ el, phase }) => {
-      el.textContent = SPINNERS.bar[(Math.floor(f / 2) + phase) % SPINNERS.bar.length];
-    });
-
-    // Benji print.js "decode" reveal for hero highlight text (runs 1.3s on load/lang/replay)
-    const target = currentDict().heroTitleB;
-    const elapsed = (now - decodeT0) / 1000;
-    const duration = 0.25 + target.length * 0.024;
-    if (elapsed < duration) {
-      let out = "";
-      for (let i = 0; i < target.length; i++) {
-        const ch = target[i];
-        if (ch === " " || elapsed > 0.1 + i * 0.022) {
-          out += esc(ch);
-        } else {
-          const n = NOISE[Math.floor(hash(i, f) * NOISE.length)];
-          const cls = hash(i + 17, f) > 0.5 ? "fx-red" : "fx-blue";
-          out += `<span class="${cls}">${esc(n)}</span>`;
-        }
-      }
-      decodeHeadline.innerHTML = out;
-    } else if (decodeHeadline.textContent !== target) {
-      decodeHeadline.textContent = target;
-    }
-  }
-  requestAnimationFrame(tick);
-}
-
-// Static representative frames when reduced-motion is active
-bars.forEach(({ el }, idx) => { el.textContent = SPINNERS.bar[Math.min(7, idx + 4)]; });
-requestAnimationFrame(tick);
+// Run decode reveal once on load, then stay completely still
+runDecodeOnce();

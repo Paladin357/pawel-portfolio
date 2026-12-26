@@ -19,7 +19,6 @@
       <a href="#top" class="brand">
         <span class="brand-orb" aria-hidden="true">PA</span>
         <span class="brand-name">Pawel Assavedo</span>
-        <span class="brand-spinner" id="navSpinner" aria-hidden="true">⠋</span>
       </a>
 
       <nav class="main-nav" aria-label="Primary">
@@ -43,57 +42,59 @@
   <main id="main">
     <!-- Hero -->
     <section id="top" class="hero container">
-      <div class="hero-top-row">
-        <button type="button" class="status-morph" id="statusMorph" data-state="open" aria-live="polite">
-          <span class="morph-dot" aria-hidden="true"></span>
-          <span class="morph-spin" id="heroSpinner" aria-hidden="true">●──○</span>
-          <span id="statusMorphText" data-i18n="heroStatus">Open to AI hackathons &amp; internships · Punjab, India</span>
-        </button>
+      <div class="hero-grid">
+        <div class="hero-main">
+          <div class="hero-top-row">
+            <button type="button" class="status-morph" id="statusMorph" data-state="open" aria-live="polite">
+              <span class="morph-dot" aria-hidden="true"></span>
+              <span id="statusMorphText" data-i18n="heroStatus">Open to AI hackathons &amp; internships · Punjab, India</span>
+            </button>
+          </div>
 
-        <span class="cli-wave" id="cliWave" aria-hidden="true">▁▃▅▇█▇▅▃</span>
+          <h1 class="hero-title">
+            <span class="hero-line" data-i18n="heroTitleA">AI &amp; ML student building</span>
+            <span class="hero-highlight" id="decodeHeadline" data-i18n="heroTitleB">practical software, prototypes &amp; hackathon builds.</span>
+          </h1>
+
+          <p class="hero-lead" data-i18n="heroLead">
+            Pawel Assavedo — B.Tech in Computer Science &amp; Engineering (AI &amp; ML) at Lovely Professional University (Class of 2028), previously Epitech Benin. Combining systems fundamentals, machine learning, and rapid AI-assisted prototyping.
+          </p>
+
+          <div class="hero-cta">
+            <a class="btn btn-red" href="#hackathons" data-i18n="ctaCert">View PromptWars Certificate</a>
+            <a class="btn btn-blue" href="https://github.com/Paladin357" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <a class="btn btn-secondary" href="https://linkedin.com/in/pawel-assavedo" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+            <a class="btn btn-secondary" href="mailto:assavedop@gmail.com">Email</a>
+            <button type="button" class="btn btn-ghost" id="replayDecodeBtn" data-i18n="replayFx">↻ Decode</button>
+          </div>
+
+          <p class="meta-line hero-submeta" data-i18n="heroMeta">
+            Pre-Final Year · Languages: French (Native / Bilingual), English (Professional) · Open to Gurugram / Remote
+          </p>
+        </div>
+
+        <figure class="hero-portrait">
+          <img src="assets/profile.jpg" alt="Pawel Assavedo" loading="eager" />
+          <figcaption class="mono-date">Pawel Assavedo · LPU</figcaption>
+        </figure>
       </div>
-
-      <h1 class="hero-title">
-        <span class="hero-line" data-i18n="heroTitleA">AI &amp; ML student building</span>
-        <span class="hero-highlight" id="decodeHeadline" data-i18n="heroTitleB">practical software, prototypes &amp; hackathon builds.</span>
-      </h1>
-
-      <p class="hero-lead" data-i18n="heroLead">
-        Pawel Assavedo — B.Tech in Computer Science &amp; Engineering (AI &amp; ML) at Lovely Professional University (Class of 2028), previously Epitech Benin. Combining systems fundamentals, machine learning, and rapid AI-assisted prototyping.
-      </p>
-
-      <div class="hero-cta">
-        <a class="btn btn-red" href="#hackathons" data-i18n="ctaCert">View PromptWars Certificate</a>
-        <a class="btn btn-blue" href="https://github.com/Paladin357" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-        <a class="btn btn-secondary" href="https://linkedin.com/in/pawel-assavedo" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-        <a class="btn btn-secondary" href="mailto:assavedop@gmail.com">Email</a>
-        <button type="button" class="btn btn-ghost" id="replayDecodeBtn" data-i18n="replayFx">↻ Decode</button>
-      </div>
-
-      <p class="meta-line hero-submeta" data-i18n="heroMeta">
-        Pre-Final Year · Languages: French (Native / Bilingual), English (Professional) · Open to Gurugram / Remote
-      </p>
 
       <dl class="metrics-strip">
         <div class="metric accent-red">
           <dt data-i18n="m1Label">Languages</dt>
           <dd data-i18n="m1Val">FR · EN</dd>
-          <span class="metric-bar" id="bar1" aria-hidden="true"></span>
         </div>
         <div class="metric accent-blue">
           <dt data-i18n="m2Label">PSO-XGBoost Model</dt>
           <dd>0.912 AUC-ROC</dd>
-          <span class="metric-bar" id="bar2" aria-hidden="true"></span>
         </div>
         <div class="metric accent-red">
           <dt data-i18n="m3Label">Epitech Benin Year 1</dt>
           <dd>20+ <span data-i18n="m3Unit">projects</span></dd>
-          <span class="metric-bar" id="bar3" aria-hidden="true"></span>
         </div>
         <div class="metric accent-blue">
           <dt data-i18n="m4Label">PromptWars × MacBease</dt>
           <dd data-i18n="m4Val">Dec 2026</dd>
-          <span class="metric-bar" id="bar4" aria-hidden="true"></span>
         </div>
       </dl>
     </section>
@@ -195,7 +196,7 @@
             <span id="treeChevron">▾</span>
             <span class="tree-root">Paladin357/</span>
           </button>
-          <span class="tree-status"><span id="treeSpinner" aria-hidden="true">◌</span> <span data-i18n="treeHint">live repo map</span></span>
+          <span class="tree-status"><span data-i18n="treeHint">repo map</span></span>
         </div>
         <ul class="tree-kids" id="treeKids">
           <li>├── <a href="https://github.com/Paladin357/pawel-portfolio" target="_blank" rel="noopener noreferrer">pawel-portfolio/</a> <span class="tree-note" data-i18n="t1">EN/FR · Benji motion · GitHub Pages</span></li>
