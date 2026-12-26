@@ -474,6 +474,9 @@ motionToggle.addEventListener("click", () => {
   if (paused) {
     cancelAnimationFrame(decodeRaf);
     decodeHeadline.textContent = currentDict().heroTitleB;
+    document.documentElement.classList.remove("pointer-on");
+  } else if (enableSpringPointer) {
+    document.documentElement.classList.add("pointer-on");
   }
 });
 if (paused) motionToggle.textContent = "▶";
@@ -488,3 +491,270 @@ langToggle.addEventListener("click", () => { applyLang(currentLang === "en" ? "f
 
 // Run decode reveal once on load, then stay completely still
 runDecodeOnce();
+
+/* ============================================================
+   javii.es Tactile Primitives (zero-dependency, reduced-motion safe)
+   1. 240Hz 7-channel damped spring cursor with magnetic pill/circle pull
+   2. Custom vivid-blue line-merged selection bands & bar-dot handles
+   3. OKLCH stepped block glitch text (aria-hidden char spans)
+   4. Dual-timezone 24h Sky-Dial clock (IST Jalandhar / WAT Cotonou)
+   5. Subtle bottom-arrival footer bounce
+   ============================================================ */
+
+const isFinePointer = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
+const enableSpringPointer = isFinePointer && !reduced;
+
+// 1. 240Hz 7-Channel Spring Cursor
+const cursorEl = document.getElementById("springCursor");
+function makeSpring(val, stiffness, damping) {
+  return { x: val, v: 0, target: val, k: stiffness, d: damping };
+}
+function stepSpring(s, dt) {
+  const a = -s.k * (s.x - s.target) - s.d * s.v;
+  s.v += a * dt;
+  s.x += s.v * dt;
+}
+
+if (enableSpringPointer && cursorEl) {
+  const sx = makeSpring(-100, 560, 38);
+  const sy = makeSpring(-100, 560, 38);
+  const sw = makeSpring(18, 480, 32);
+  const sh = makeSpring(18, 480, 32);
+  const sr = makeSpring(9, 480, 32);
+  const so = makeSpring(0, 800, 40);
+  const sc = makeSpring(1, 800, 40);
+
+  let mx = -100, my = -100, isDown = false, hasMoved = false;
+  let hoveredEl = null, lastPullEl = null;
+
+  function clearPull() {
+    if (lastPullEl) { lastPullEl.style.translate = ""; lastPullEl = null; }
+  }
+
+  function refreshPointerClass() {
+    document.documentElement.classList.toggle("pointer-on", !paused && !document.hidden);
+  }
+  refreshPointerClass();
+
+  document.addEventListener("pointermove", (e) => {
+    if (paused) return;
+    mx = e.clientX; my = e.clientY;
+    if (!hasMoved) {
+      hasMoved = true;
+      sx.x = mx; sy.x = my;
+    }
+    const target = e.target;
+    if (target && target.closest("input, textarea, [data-native-cursor]")) {
+      hoveredEl = null; clearPull(); so.target = 0; return;
+    }
+    hoveredEl = target ? target.closest("a, button, [data-pointer]") : null;
+    if (hoveredEl !== lastPullEl) clearPull();
+  }, { passive: true });
+
+  document.addEventListener("pointerdown", () => { isDown = true; }, { passive: true });
+  document.addEventListener("pointerup", () => { isDown = false; }, { passive: true });
+  document.addEventListener("pointerleave", () => { hoveredEl = null; clearPull(); so.target = 0; });
+
+  let prev = performance.now();
+  function cursorLoop(now) {
+    const rawDt = Math.min(0.05, Math.max(0.001, (now - prev) / 1000));
+    prev = now;
+    if (!paused && !document.hidden && hasMoved) {
+      if (hoveredEl && document.body.contains(hoveredEl)) {
+        const r = hoveredEl.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        const isCircle = hoveredEl.dataset.pointer === "circle";
+        if (isCircle) {
+          const size = Math.max(r.width, r.height) + 12;
+          sw.target = size; sh.target = size; sr.target = size / 2;
+          const dx = Math.max(-2, Math.min(2, (mx - cx) * 0.14));
+          const dy = Math.max(-2, Math.min(2, (my - cy) * 0.14));
+          sx.target = cx + dx; sy.target = cy + dy;
+          hoveredEl.style.translate = `${(dx * 0.5).toFixed(2)}px ${(dy * 0.5).toFixed(2)}px`;
+        } else {
+          sw.target = r.width + 16; sh.target = r.height + 4;
+          sr.target = Math.min(0.3 * (r.height + 4), 12);
+          const dx = Math.max(-4, Math.min(4, (mx - cx) * 0.08));
+          const dy = Math.max(-2, Math.min(2, (my - cy) * 0.12));
+          sx.target = cx + dx; sy.target = cy + dy;
+          hoveredEl.style.translate = `${(dx * 0.5).toFixed(2)}px ${(dy * 0.5).toFixed(2)}px`;
+        }
+        lastPullEl = hoveredEl;
+        so.target = isDown ? 0.22 : 0.16;
+      } else {
+        sw.target = 18; sh.target = 18; sr.target = 9;
+        sx.target = mx; sy.target = my;
+        so.target = isDown ? 0.58 : 0.52;
+      }
+      if (isDown) {
+        sw.target = Math.max(8, sw.target - Math.min(0.15 * sw.target, 6));
+        sh.target = Math.max(8, sh.target - Math.min(0.15 * sh.target, 6));
+      }
+      sc.target = isDown ? 0.94 : 1;
+
+      const steps = Math.min(8, Math.max(1, Math.ceil(rawDt * 240)));
+      const sdt = rawDt / steps;
+      for (let i = 0; i < steps; i++) {
+        stepSpring(sx, sdt); stepSpring(sy, sdt);
+        stepSpring(sw, sdt); stepSpring(sh, sdt);
+        stepSpring(sr, sdt); stepSpring(so, sdt); stepSpring(sc, sdt);
+      }
+
+      const w = Math.max(4, sw.x), h = Math.max(4, sh.x);
+      cursorEl.style.width = `${w.toFixed(1)}px`;
+      cursorEl.style.height = `${h.toFixed(1)}px`;
+      cursorEl.style.borderRadius = `${Math.max(2, sr.x).toFixed(1)}px`;
+      cursorEl.style.opacity = `${Math.max(0, Math.min(1, so.x)).toFixed(3)}`;
+      cursorEl.style.transform = `translate3d(${(sx.x - w / 2).toFixed(1)}px, ${(sy.x - h / 2).toFixed(1)}px, 0) scale(${sc.x.toFixed(3)})`;
+    } else if (paused) {
+      cursorEl.style.opacity = "0";
+      clearPull();
+    }
+    requestAnimationFrame(cursorLoop);
+  }
+  requestAnimationFrame(cursorLoop);
+}
+
+// 2. Custom Vivid-Blue Selection Bands & Handles
+const selOverlay = document.getElementById("selOverlay");
+function renderSelection() {
+  if (!selOverlay || !enableSpringPointer || paused) return;
+  const sel = window.getSelection();
+  selOverlay.innerHTML = "";
+  if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+  const range = sel.getRangeAt(0);
+  const raw = [...range.getClientRects()].filter((r) => r.width > 1 && r.height > 1);
+  if (!raw.length) return;
+  // Line-merge adjacent rects
+  const merged = [];
+  for (const r of raw) {
+    const mid = r.top + r.height / 2;
+    const prev = merged[merged.length - 1];
+    if (prev && Math.abs((prev.top + prev.height / 2) - mid) < prev.height / 2 && (r.left - prev.right) < 14 && r.left >= prev.left - 4) {
+      prev.right = Math.max(prev.right, r.right);
+      prev.left = Math.min(prev.left, r.left);
+      prev.top = Math.min(prev.top, r.top);
+      prev.bottom = Math.max(prev.bottom, r.bottom);
+      prev.width = prev.right - prev.left;
+      prev.height = prev.bottom - prev.top;
+    } else {
+      merged.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height });
+    }
+  }
+  for (const b of merged) {
+    const div = document.createElement("div");
+    div.className = "sel-band";
+    div.style.cssText = `left:${b.left}px;top:${b.top - 2}px;width:${b.width}px;height:${b.height + 4}px;`;
+    selOverlay.appendChild(div);
+  }
+  const first = merged[0], last = merged[merged.length - 1];
+  const hStart = document.createElement("div");
+  hStart.className = "sel-handle start";
+  hStart.style.cssText = `left:${first.left}px;top:${first.top - 2}px;height:${first.height + 4}px;`;
+  const hEnd = document.createElement("div");
+  hEnd.className = "sel-handle end";
+  hEnd.style.cssText = `left:${last.right}px;top:${last.top - 2}px;height:${last.height + 4}px;`;
+  selOverlay.appendChild(hStart);
+  selOverlay.appendChild(hEnd);
+}
+document.addEventListener("selectionchange", renderSelection);
+window.addEventListener("scroll", renderSelection, { passive: true });
+window.addEventListener("resize", renderSelection, { passive: true });
+
+// 3. OKLCH Stepped Block Glitch Hover Text (aria-hidden char spans)
+document.querySelectorAll(".glitch-word").forEach((el) => {
+  const txt = el.dataset.glitch || el.textContent;
+  el.textContent = "";
+  let hue = 12;
+  [...txt].forEach((ch, idx) => {
+    const span = document.createElement("span");
+    span.className = "glitch-ch";
+    span.setAttribute("aria-hidden", "true");
+    span.textContent = ch === " " ? "\u00A0" : ch;
+    span.style.setProperty("--h", String(hue % 360));
+    span.style.setProperty("--r", String(idx % 9));
+    hue += 11;
+    el.appendChild(span);
+  });
+});
+
+// 4. Dual-Timezone 24h Sky-Dial Clock (IST Jalandhar / WAT Cotonou) with terminal scramble
+const ZONES = [
+  { code: "IST", tz: "Asia/Kolkata", city: "Jalandhar" },
+  { code: "WAT", tz: "Africa/Porto-Novo", city: "Cotonou" },
+];
+let zoneIdx = 0;
+const dialFace = document.getElementById("dialFace");
+const dialHour = document.getElementById("dialHour");
+const dialMin = document.getElementById("dialMin");
+const tzLabel = document.getElementById("tzLabel");
+const SCRAMBLE = "0123456789ABCDEFX/#*+_-:=<>";
+let scrambleTimer = 0;
+
+function formatZoneParts(zone) {
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: zone.tz, hour: "2-digit", minute: "2-digit", hour12: false,
+  }).formatToParts(now);
+  const hh = parseInt(parts.find((p) => p.type === "hour").value, 10) % 24;
+  const mm = parseInt(parts.find((p) => p.type === "minute").value, 10);
+  return { hh, mm, text: `${zone.code} ${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}` };
+}
+
+function updateClockDial(scramble = false) {
+  const zone = ZONES[zoneIdx];
+  const { hh, mm, text } = formatZoneParts(zone);
+  const hDeg = ((hh % 12) + mm / 60) * 30;
+  const mDeg = mm * 6;
+  if (dialHour) dialHour.style.transform = `rotate(${hDeg.toFixed(1)}deg)`;
+  if (dialMin) dialMin.style.transform = `rotate(${mDeg.toFixed(1)}deg)`;
+  if (dialFace) {
+    const isDay = hh >= 6 && hh < 18;
+    const isDusk = (hh >= 5 && hh < 7) || (hh >= 17 && hh < 19);
+    dialFace.style.background = isDusk
+      ? "radial-gradient(circle at 35% 30%, #ff2e4c, #1a2d5a 68%, #091d16)"
+      : isDay
+        ? "radial-gradient(circle at 35% 30%, #228bff, #0e3a5c 70%)"
+        : "radial-gradient(circle at 35% 30%, #1d4e89, #05110d 72%)";
+  }
+  if (!tzLabel) return;
+  if (!scramble || paused || reduced) {
+    tzLabel.textContent = text;
+    return;
+  }
+  clearInterval(scrambleTimer);
+  let frame = 0;
+  scrambleTimer = setInterval(() => {
+    frame++;
+    let out = "";
+    for (let i = 0; i < text.length; i++) {
+      out += (i < frame || text[i] === " " || text[i] === ":") ? text[i] : SCRAMBLE[(i * 7 + frame * 3) % SCRAMBLE.length];
+    }
+    tzLabel.textContent = out;
+    if (frame >= text.length) { clearInterval(scrambleTimer); tzLabel.textContent = text; }
+  }, 36);
+}
+updateClockDial(false);
+setInterval(() => { if (!document.hidden) updateClockDial(false); }, 30000);
+[document.getElementById("skyDialBtn"), document.getElementById("tzToggle")].forEach((b) => {
+  if (!b) return;
+  b.addEventListener("click", () => { zoneIdx = (zoneIdx + 1) % ZONES.length; updateClockDial(true); });
+});
+
+// 5. Subtle Bottom-Arrival Footer Bounce (triggers once on arrival)
+const footer = document.getElementById("siteFooter");
+let bouncedBottom = false;
+window.addEventListener("scroll", () => {
+  if (paused || !footer) return;
+  const atBottom = (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 10);
+  if (atBottom && !bouncedBottom) {
+    bouncedBottom = true;
+    footer.animate(
+      [{ transform: "translateY(0)" }, { transform: "translateY(-6px)" }, { transform: "translateY(0)" }],
+      { duration: 360, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" }
+    );
+  } else if (!atBottom) {
+    bouncedBottom = false;
+  }
+}, { passive: true });

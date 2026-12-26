@@ -7,7 +7,9 @@
   <meta name="description" content="Portfolio of Pawel Assavedo — B.Tech CSE (AI & ML) student at Lovely Professional University, hackathon builder, and developer." />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body data-selection>
+  <div id="springCursor" class="spring-cursor" aria-hidden="true"></div>
+  <div id="selOverlay" class="sel-overlay" aria-hidden="true"></div>
   <div class="ambient ambient-green" aria-hidden="true"></div>
   <div class="ambient ambient-red" aria-hidden="true"></div>
   <div class="ambient ambient-blue" aria-hidden="true"></div>
@@ -18,7 +20,7 @@
     <div class="container header-inner">
       <a href="#top" class="brand">
         <span class="brand-orb" aria-hidden="true">PA</span>
-        <span class="brand-name">Pawel Assavedo</span>
+        <span class="brand-name glitch-word" data-glitch="Pawel Assavedo" aria-label="Pawel Assavedo">Pawel Assavedo</span>
       </a>
 
       <nav class="main-nav" aria-label="Primary">
@@ -30,9 +32,20 @@
       </nav>
 
       <div class="header-actions">
-        <button id="motionToggle" class="icon-btn" type="button" aria-label="Pause or resume animations" title="Pause / Resume motion">⏸</button>
-        <button id="langToggle" class="icon-btn" type="button" aria-label="Switch language">FR</button>
-        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle color theme">
+        <div class="clock-pair">
+          <button id="skyDialBtn" class="sky-dial" type="button" data-pointer="circle" aria-label="Live timezone dial (IST / WAT)">
+            <span class="dial-face" id="dialFace" aria-hidden="true">
+              <span class="dial-hand dial-hour" id="dialHour"></span>
+              <span class="dial-hand dial-min" id="dialMin"></span>
+            </span>
+          </button>
+          <button id="tzToggle" class="tz-readout" type="button" aria-label="Toggle timezone between IST (Jalandhar) and WAT (Cotonou)">
+            <span id="tzLabel">IST --:--</span>
+          </button>
+        </div>
+        <button id="motionToggle" class="icon-btn" type="button" data-pointer="circle" aria-label="Pause or resume animations" title="Pause / Resume motion">⏸</button>
+        <button id="langToggle" class="icon-btn" type="button" data-pointer="circle" aria-label="Switch language">FR</button>
+        <button id="themeToggle" class="icon-btn" type="button" data-pointer="circle" aria-label="Toggle color theme">
           <span class="theme-label">Light</span>
         </button>
       </div>
@@ -127,7 +140,7 @@
             <span class="tag tag-blue">MacBease</span>
             <span class="tag">Vibe Coding</span>
           </div>
-          <h3>PromptWars × MacBease Jalandhar</h3>
+          <h3><span class="glitch-word" data-glitch="PromptWars × MacBease Jalandhar" aria-label="PromptWars × MacBease Jalandhar">PromptWars × MacBease Jalandhar</span></h3>
           <p class="meta-line">
             <span data-i18n="pwDate">December 10, 2026</span> · LPU, Jalandhar, Punjab, India
           </p>
@@ -551,9 +564,9 @@
     </section>
   </main>
 
-  <footer class="site-footer container">
+  <footer class="site-footer container" id="siteFooter">
     <span>© 2026 Pawel Assavedo · LPU, Punjab · Cotonou, Benin</span>
-    <span class="muted">Motion primitives: <a href="THIRD_PARTY_LICENSES.txt" class="inline-link">benjilx/cli-kit (MIT · Ben Gordon)</a></span>
+    <span class="muted">Motion: <a href="THIRD_PARTY_LICENSES.txt" class="inline-link">benjilx/cli-kit (MIT)</a> · physics inspired by javii.es</span>
   </footer>
 
   <!-- Certificate Lightbox -->

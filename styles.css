@@ -583,9 +583,170 @@ p { margin: 0; }
 .site-footer {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
   gap: 1rem; padding-block: 1.75rem 2.5rem; font-size: 0.84rem;
+  transform-origin: center bottom;
 }
 .inline-link { color: var(--blue); }
 .inline-link:hover { text-decoration: underline; }
+
+/* ============================================================
+   javii.es Kinetic Primitives: 240Hz Spring Cursor, Custom Selection,
+   OKLCH Stepped Block Glitch & 24h Sky-Dial Dual-Timezone Clock
+   ============================================================ */
+
+/* Custom 240Hz Spring Cursor (disabled on touch & reduced motion) */
+:root.pointer-on,
+:root.pointer-on * {
+  cursor: none !important;
+}
+:root.pointer-on input,
+:root.pointer-on textarea,
+:root.pointer-on [data-native-cursor] {
+  cursor: text !important;
+}
+
+.spring-cursor {
+  position: fixed;
+  top: 0; left: 0;
+  width: 18px; height: 18px;
+  border-radius: 9px;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2147483647;
+  transform: translate3d(-100px, -100px, 0);
+  will-change: transform, width, height, border-radius, opacity;
+  mix-blend-mode: difference;
+}
+[data-theme="light"] .spring-cursor {
+  background: #0a1b15;
+  mix-blend-mode: normal;
+}
+
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .spring-cursor, .sel-overlay { display: none !important; }
+  :root.pointer-on, :root.pointer-on * { cursor: auto !important; }
+}
+
+/* Custom Vivid-Blue Selection Bands & Bar-Dot Handles */
+[data-selection] ::selection { background: transparent; color: inherit; }
+.sel-overlay {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 40;
+}
+.sel-band {
+  position: fixed;
+  background: rgba(34, 139, 255, 0.34);
+  border-radius: 3px;
+  transition: opacity 0.12s ease-out;
+}
+.sel-handle {
+  position: fixed;
+  width: 2px;
+  background: var(--blue);
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.sel-handle::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--red);
+  transition: transform 0.34s cubic-bezier(0.34, 1.7, 0.5, 1) 60ms;
+}
+.sel-handle.start::before { top: -5px; }
+.sel-handle.end::before { bottom: -5px; }
+
+/* OKLCH Stepped Block Glitch Hover */
+.glitch-word { display: inline-block; }
+.glitch-ch {
+  position: relative;
+  display: inline-block;
+}
+.glitch-ch::before {
+  content: "";
+  position: absolute;
+  inset: 0.18em -0.02em 0.1em;
+  background: oklch(0.68 0.22 var(--h, 25));
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.glitch-word:hover .glitch-ch::before,
+a:hover .glitch-word .glitch-ch::before {
+  animation: block-glitch 0.19s steps(1, end) calc(var(--r, 0) * 12ms) 1;
+}
+@keyframes block-glitch {
+  0%   { opacity: 0.85; transform: translateX(28%) scale(0.5, 1); }
+  45%  { opacity: 0.72; transform: translateX(-12%) scale(1, 0.32); }
+  100% { opacity: 0; transform: translateX(0) scale(1, 1); }
+}
+
+/* 24h Sky-Dial Analog Clock + Scramble Readout (IST Jalandhar / WAT Cotonou) */
+.clock-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.sky-dial {
+  width: 44px; height: 44px;
+  padding: 0; border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: grid; place-items: center;
+  cursor: pointer;
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 180ms var(--ease);
+}
+.sky-dial:hover, .sky-dial:focus-visible {
+  transform: scale(1.22);
+  border-color: var(--blue);
+  outline: none;
+}
+.dial-face {
+  position: relative;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #1d4e89, #091d16 70%);
+  overflow: hidden;
+}
+.dial-hand {
+  position: absolute;
+  left: 50%; bottom: 50%;
+  transform-origin: 50% 100%;
+  border-radius: 99px;
+}
+.dial-hour {
+  width: 2px; height: 7px; margin-left: -1px;
+  background: var(--red);
+}
+.dial-min {
+  width: 1.5px; height: 10px; margin-left: -0.75px;
+  background: #ffffff;
+}
+.tz-readout {
+  min-height: 44px;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 180ms var(--ease), color 180ms var(--ease);
+}
+.tz-readout:hover, .tz-readout:focus-visible {
+  border-color: var(--red);
+  color: var(--blue);
+  outline: none;
+}
+@media (max-width: 640px) {
+  .tz-readout { display: none; }
+}
 
 /* Modal */
 .modal {
