@@ -353,12 +353,83 @@ treeToggle.addEventListener("click", () => {
   treeToggle.setAttribute("aria-expanded", String(!closed));
 });
 
-// @benjix #3: Hold-to-Expand Certifications (with Enter/Space keyboard toggle)
+// @benjix #3: Hold-to-Expand Certifications — Outlined Transparent Pixel Fill (Enter/Space accessible)
 const certList = document.getElementById("certList");
 const holdBtn = document.getElementById("holdCertBtn");
 const holdFill = document.getElementById("holdFill");
+const holdCtx = holdFill && holdFill.getContext ? holdFill.getContext("2d") : null;
 const holdLabel = document.getElementById("holdLabel");
-let holdRaf = 0, holdStart = 0, certsExpanded = false;
+let holdRaf = 0, holdStart = 0, holdClearTimer = 0, certsExpanded = false;
+let holdGrid = null;
+
+function buildHoldGrid() {
+  if (!holdFill || !holdCtx) return null;
+  const r = holdBtn.getBoundingClientRect();
+  const w = Math.max(1, Math.round(r.width));
+  const h = Math.max(1, Math.round(r.height));
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  holdFill.width = Math.round(w * dpr);
+  holdFill.height = Math.round(h * dpr);
+  holdCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const cell = 10;
+  const gap = 2;
+  const size = cell - gap;
+  const cols = Math.ceil(w / cell);
+  const rows = Math.max(1, Math.floor((h - gap) / cell));
+  const offsetY = Math.round((h - (rows * cell - gap)) / 2);
+
+  const cs = getComputedStyle(html);
+  const blue = cs.getPropertyValue("--blue").trim() || "#0a84ff";
+  const lime = cs.getPropertyValue("--accent").trim() || "#9be500";
+  const orange = cs.getPropertyValue("--clock-orange").trim() || "#ff9500";
+
+  const cells = [];
+  for (let c = 0; c < cols; c++) {
+    for (let row = 0; row < rows; row++) {
+      const n = hash(c, row);
+      const tone = hash(c + 31, row + 17);
+      const color = tone > 0.80 ? orange : (tone > 0.56 ? lime : blue);
+      const threshold = (c / Math.max(1, cols - 1)) * 0.74 + n * 0.22;
+      cells.push({
+        x: c * cell + gap,
+        y: offsetY + row * cell,
+        size,
+        color,
+        threshold,
+      });
+    }
+  }
+  return { w, h, cells };
+}
+
+function drawHoldPixels(p) {
+  if (!holdCtx || !holdGrid) return;
+  const { w, h, cells } = holdGrid;
+  holdCtx.clearRect(0, 0, w, h);
+  if (p <= 0) return;
+
+  holdCtx.lineWidth = 1.25;
+  for (let i = 0; i < cells.length; i++) {
+    const px = cells[i];
+    const diff = p - px.threshold;
+    if (diff < 0) continue;
+    const edge = Math.min(1, diff / 0.14);
+    const scale = 0.55 + edge * 0.45;
+    const s = px.size * scale;
+    const ox = px.x + (px.size - s) / 2;
+    const oy = px.y + (px.size - s) / 2;
+    // Transparent pixel interior — crisp colored outline only
+    holdCtx.globalAlpha = edge < 1 ? 0.98 : 0.78;
+    holdCtx.strokeStyle = px.color;
+    holdCtx.strokeRect(Math.round(ox) + 0.5, Math.round(oy) + 0.5, Math.max(1, Math.round(s) - 1), Math.max(1, Math.round(s) - 1));
+  }
+  holdCtx.globalAlpha = 1;
+}
+
+function clearHoldPixels() {
+  if (holdCtx && holdGrid) holdCtx.clearRect(0, 0, holdGrid.w, holdGrid.h);
+}
 
 function updateHoldLabel() {
   const d = currentDict();
@@ -372,21 +443,26 @@ function toggleCerts() {
 }
 function startHold() {
   if (paused) { toggleCerts(); return; }
+  clearTimeout(holdClearTimer);
+  cancelAnimationFrame(holdRaf);
+  holdGrid = buildHoldGrid();
   holdStart = performance.now();
   const step = () => {
     const p = Math.min(1, (performance.now() - holdStart) / 600);
-    holdFill.style.transform = `scaleX(${p})`;
+    drawHoldPixels(p);
     if (p < 1) holdRaf = requestAnimationFrame(step);
     else {
+      drawHoldPixels(1);
       toggleCerts();
-      holdFill.style.transform = "scaleX(0)";
+      holdClearTimer = setTimeout(clearHoldPixels, 150);
     }
   };
   holdRaf = requestAnimationFrame(step);
 }
 function endHold() {
   cancelAnimationFrame(holdRaf);
-  holdFill.style.transform = "scaleX(0)";
+  clearTimeout(holdClearTimer);
+  clearHoldPixels();
 }
 holdBtn.addEventListener("pointerdown", startHold);
 ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => holdBtn.addEventListener(ev, endHold));

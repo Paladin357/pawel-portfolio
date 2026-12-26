@@ -467,11 +467,14 @@ p { margin: 0; }
 .hold-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .hold-fill {
   position: absolute; inset: 0;
-  background: var(--blue-soft);
-  transform: scaleX(0); transform-origin: left center;
+  width: 100%; height: 100%;
+  display: block;
   pointer-events: none;
 }
-.hold-label { position: relative; z-index: 1; }
+.hold-label {
+  position: relative; z-index: 1;
+  text-shadow: 0 0 8px var(--surface-2), 0 1px 4px var(--surface-2);
+}
 
 /* Skills Stickers (@benjix #6) */
 .skills-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; }
