@@ -30,15 +30,82 @@
 
       <div class="header-actions">
         <div class="clock-pair">
-          <button id="skyDialBtn" class="sky-dial" type="button" data-pointer="circle" aria-label="Live timezone dial (IST / WAT)">
+          <button id="skyDialBtn" class="sky-dial" type="button" data-pointer="circle" aria-expanded="false" aria-controls="clockPanel" aria-label="Open interactive dual-timezone clock (India and Benin)">
             <span class="dial-face" id="dialFace" aria-hidden="true">
               <span class="dial-hand dial-hour" id="dialHour"></span>
               <span class="dial-hand dial-min" id="dialMin"></span>
             </span>
           </button>
-          <button id="tzToggle" class="tz-readout" type="button" aria-label="Toggle timezone between IST (Jalandhar) and WAT (Cotonou)">
+          <button id="tzToggle" class="tz-readout" type="button" aria-expanded="false" aria-controls="clockPanel" aria-label="Open India and Benin live clocks">
             <span id="tzLabel">IST --:--</span>
           </button>
+
+          <div id="clockPanel" class="clock-panel" role="dialog" aria-label="India and Benin live clocks" hidden>
+            <div class="cp-head">
+              <span class="eyebrow cp-eyebrow" data-i18n="cpTitle">Live Dual Clocks</span>
+              <div class="cp-head-actions">
+                <button type="button" class="cp-mini-btn" id="fmtToggle">24h</button>
+                <button type="button" class="cp-mini-btn" id="closeClockPanel" data-pointer="circle" aria-label="Close clock panel">✕</button>
+              </div>
+            </div>
+
+            <div class="cp-zone" id="zoneIndia" data-zone="0">
+              <div class="cp-dial-wrap">
+                <span class="dial-face dial-lg" id="dialFaceIn" aria-hidden="true">
+                  <span class="dial-hand dial-hour" id="dialHourIn"></span>
+                  <span class="dial-hand dial-min" id="dialMinIn"></span>
+                  <span class="dial-hand dial-sec" id="dialSecIn"></span>
+                </span>
+              </div>
+              <div class="cp-info">
+                <div class="cp-row-top">
+                  <strong data-i18n="cpInCity">Jalandhar · India (LPU)</strong>
+                  <span class="tag" id="phaseIn">Night</span>
+                </div>
+                <div class="cp-time" id="timeIn">--:--:--</div>
+                <div class="cp-meta">
+                  <span id="dateIn">--</span> · <span>IST (UTC+5:30)</span>
+                </div>
+              </div>
+              <button type="button" class="cp-pin" data-pin="0" data-i18n="cpPin">Pinned</button>
+            </div>
+
+            <div class="cp-zone" id="zoneBenin" data-zone="1">
+              <div class="cp-dial-wrap">
+                <span class="dial-face dial-lg" id="dialFaceBj" aria-hidden="true">
+                  <span class="dial-hand dial-hour" id="dialHourBj"></span>
+                  <span class="dial-hand dial-min" id="dialMinBj"></span>
+                  <span class="dial-hand dial-sec" id="dialSecBj"></span>
+                </span>
+              </div>
+              <div class="cp-info">
+                <div class="cp-row-top">
+                  <strong data-i18n="cpBjCity">Cotonou · Benin (Epitech)</strong>
+                  <span class="tag" id="phaseBj">Day</span>
+                </div>
+                <div class="cp-time" id="timeBj">--:--:--</div>
+                <div class="cp-meta">
+                  <span id="dateBj">--</span> · <span>WAT (UTC+1:00)</span>
+                </div>
+              </div>
+              <button type="button" class="cp-pin" data-pin="1" data-i18n="cpPin">Pin</button>
+            </div>
+
+            <div class="cp-diff" id="cpDiff" data-i18n="cpDiff">India is 4h 30m ahead of Benin</div>
+
+            <div class="cp-scrub">
+              <div class="cp-scrub-head">
+                <label for="timeOffsetSlider" data-i18n="cpScrubLabel">Preview offset</label>
+                <span class="mono-date" id="scrubReadout">Now</span>
+              </div>
+              <input id="timeOffsetSlider" type="range" min="-720" max="720" step="15" value="0" data-native-cursor />
+              <div class="cp-scrub-foot">
+                <span class="mono-date">-12h</span>
+                <button type="button" class="cp-mini-btn" id="resetClockBtn" data-i18n="cpReset">Reset to now</button>
+                <span class="mono-date">+12h</span>
+              </div>
+            </div>
+          </div>
         </div>
         <button id="motionToggle" class="icon-btn" type="button" data-pointer="circle" aria-label="Pause or resume animations" title="Pause / Resume motion">⏸</button>
         <button id="langToggle" class="icon-btn" type="button" data-pointer="circle" aria-label="Switch language">FR</button>
