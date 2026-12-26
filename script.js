@@ -378,7 +378,7 @@ document.querySelectorAll(".sticker").forEach((st) => {
 // @benjix #2: Typing dots per letter
 const pingInput = document.getElementById("pingInput");
 const dotsStrip = document.getElementById("dotsStrip");
-const dotPalette = ["var(--red)", "var(--blue)", "var(--emerald)"];
+const dotPalette = ["var(--text)", "var(--blue)", "var(--accent)"];
 pingInput.addEventListener("input", () => {
   dotsStrip.innerHTML = "";
   const len = Math.min(64, pingInput.value.length);
@@ -449,7 +449,7 @@ function runDecodeOnce() {
           out += esc(ch);
         } else {
           const n = NOISE[Math.floor(hash(i, f) * NOISE.length)];
-          const cls = hash(i + 17, f) > 0.5 ? "fx-red" : "fx-blue";
+          const cls = hash(i + 17, f) > 0.5 ? "fx-a" : "fx-b";
           out += `<span class="${cls}">${esc(n)}</span>`;
         }
       }
@@ -547,13 +547,21 @@ if (enableSpringPointer && cursorEl) {
     if (target && target.closest("input, textarea, [data-native-cursor]")) {
       hoveredEl = null; clearPull(); so.target = 0; return;
     }
-    hoveredEl = target ? target.closest("a, button, [data-pointer]") : null;
+    // Check inner [data-pointer] first so clock dial stays circle while readout pill stays pill
+    const specific = target ? target.closest("[data-pointer]") : null;
+    hoveredEl = specific || (target ? target.closest("a[href], button:not(:disabled), [role='button']") : null);
     if (hoveredEl !== lastPullEl) clearPull();
   }, { passive: true });
 
   document.addEventListener("pointerdown", () => { isDown = true; }, { passive: true });
   document.addEventListener("pointerup", () => { isDown = false; }, { passive: true });
   document.addEventListener("pointerleave", () => { hoveredEl = null; clearPull(); so.target = 0; });
+
+  function getComputedRadiusPx(el, w, h) {
+    const raw = getComputedStyle(el).borderTopLeftRadius || "0px";
+    if (raw.includes("%")) return (parseFloat(raw) / 100) * Math.min(w, h);
+    return Math.min(parseFloat(raw) || 0, Math.min(w, h) / 2);
+  }
 
   let prev = performance.now();
   function cursorLoop(now) {
@@ -564,34 +572,73 @@ if (enableSpringPointer && cursorEl) {
         const r = hoveredEl.getBoundingClientRect();
         const cx = r.left + r.width / 2;
         const cy = r.top + r.height / 2;
-        const isCircle = hoveredEl.dataset.pointer === "circle";
-        if (isCircle) {
-          const size = Math.max(r.width, r.height) + 12;
-          sw.target = size; sh.target = size; sr.target = size / 2;
-          const dx = Math.max(-2, Math.min(2, (mx - cx) * 0.14));
-          const dy = Math.max(-2, Math.min(2, (my - cy) * 0.14));
-          sx.target = cx + dx; sy.target = cy + dy;
-          hoveredEl.style.translate = `${(dx * 0.5).toFixed(2)}px ${(dy * 0.5).toFixed(2)}px`;
+        const kind = hoveredEl.dataset.pointer;
+        const elRadius = getComputedRadiusPx(hoveredEl, r.width, r.height);
+        const isSquare = Math.abs(r.width - r.height) <= 6;
+        const isCircle = kind === "circle" || (isSquare && elRadius >= Math.min(r.width, r.height) / 2 - 2);
+        const isPill = !isCircle && elRadius >= r.height / 2 - 2;
+        const isMedia = kind === "media";
+
+        if (isMedia) {
+          // Clear glass lens hugging media edges with zero zoom
+          sw.target = r.width + 4;
+          sh.target = r.height + 4;
+          sr.target = elRadius + 2;
+          sx.target = cx;
+          sy.target = cy;
+          so.target = isDown ? 0.85 : 0.72;
+        } else if (isCircle) {
+          // Exact circular glass halo hugging circular dials & icon buttons
+          const size = Math.max(r.width, r.height) + 6;
+          const dx = Math.max(-1.5, Math.min(1.5, (mx - cx) * 0.1));
+          const dy = Math.max(-1.5, Math.min(1.5, (my - cy) * 0.1));
+          sw.target = size;
+          sh.target = size;
+          sr.target = size / 2;
+          sx.target = cx + dx;
+          sy.target = cy + dy;
+          hoveredEl.style.translate = `${(dx * 0.45).toFixed(2)}px ${(dy * 0.45).toFixed(2)}px`;
+          lastPullEl = hoveredEl;
+          so.target = isDown ? 1 : 0.92;
+        } else if (isPill) {
+          // Exact capsule/pill contour matching buttons, tags, stickers & tz-readout
+          const padX = 6, padY = 4;
+          const dx = Math.max(-2, Math.min(2, (mx - cx) * 0.06));
+          const dy = Math.max(-1.2, Math.min(1.2, (my - cy) * 0.08));
+          sw.target = r.width + padX;
+          sh.target = r.height + padY;
+          sr.target = (r.height + padY) / 2;
+          sx.target = cx + dx;
+          sy.target = cy + dy;
+          hoveredEl.style.translate = `${(dx * 0.4).toFixed(2)}px ${(dy * 0.4).toFixed(2)}px`;
+          lastPullEl = hoveredEl;
+          so.target = isDown ? 1 : 0.9;
         } else {
-          sw.target = r.width + 16; sh.target = r.height + 4;
-          sr.target = Math.min(0.3 * (r.height + 4), 12);
-          const dx = Math.max(-4, Math.min(4, (mx - cx) * 0.08));
-          const dy = Math.max(-2, Math.min(2, (my - cy) * 0.12));
-          sx.target = cx + dx; sy.target = cy + dy;
-          hoveredEl.style.translate = `${(dx * 0.5).toFixed(2)}px ${(dy * 0.5).toFixed(2)}px`;
+          // Exact computed border-radius for text links & cards
+          const padX = 8, padY = 4;
+          const dx = Math.max(-1.5, Math.min(1.5, (mx - cx) * 0.05));
+          const dy = Math.max(-1, Math.min(1, (my - cy) * 0.06));
+          sw.target = r.width + padX;
+          sh.target = r.height + padY;
+          sr.target = Math.max(6, elRadius > 0 ? elRadius + 2 : 8);
+          sx.target = cx + dx;
+          sy.target = cy + dy;
+          hoveredEl.style.translate = `${(dx * 0.35).toFixed(2)}px ${(dy * 0.35).toFixed(2)}px`;
+          lastPullEl = hoveredEl;
+          so.target = isDown ? 0.96 : 0.85;
         }
-        lastPullEl = hoveredEl;
-        so.target = isDown ? 0.22 : 0.16;
       } else {
-        sw.target = 18; sh.target = 18; sr.target = 9;
+        sw.target = 16; sh.target = 16; sr.target = 8;
         sx.target = mx; sy.target = my;
-        so.target = isDown ? 0.58 : 0.52;
+        so.target = isDown ? 1 : 0.88;
       }
-      if (isDown) {
-        sw.target = Math.max(8, sw.target - Math.min(0.15 * sw.target, 6));
-        sh.target = Math.max(8, sh.target - Math.min(0.15 * sh.target, 6));
+      if (isDown && !hoveredEl?.dataset?.pointer) {
+        sc.target = 0.96;
+      } else if (isDown) {
+        sc.target = 0.975;
+      } else {
+        sc.target = 1;
       }
-      sc.target = isDown ? 0.94 : 1;
 
       const steps = Math.min(8, Math.max(1, Math.ceil(rawDt * 240)));
       const sdt = rawDt / steps;
@@ -713,10 +760,10 @@ function updateClockDial(scramble = false) {
     const isDay = hh >= 6 && hh < 18;
     const isDusk = (hh >= 5 && hh < 7) || (hh >= 17 && hh < 19);
     dialFace.style.background = isDusk
-      ? "radial-gradient(circle at 35% 30%, #ff2e4c, #1a2d5a 68%, #091d16)"
+      ? "radial-gradient(circle at 35% 30%, #ff9500, #2b2340 68%, #0a0a0c)"
       : isDay
-        ? "radial-gradient(circle at 35% 30%, #228bff, #0e3a5c 70%)"
-        : "radial-gradient(circle at 35% 30%, #1d4e89, #05110d 72%)";
+        ? "radial-gradient(circle at 35% 30%, #0a84ff, #16365c 72%)"
+        : "radial-gradient(circle at 35% 30%, #1c2c4a, #0a0a0c 74%)";
   }
   if (!tzLabel) return;
   if (!scramble || paused || reduced) {

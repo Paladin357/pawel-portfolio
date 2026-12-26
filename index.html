@@ -10,9 +10,6 @@
 <body data-selection>
   <div id="springCursor" class="spring-cursor" aria-hidden="true"></div>
   <div id="selOverlay" class="sel-overlay" aria-hidden="true"></div>
-  <div class="ambient ambient-green" aria-hidden="true"></div>
-  <div class="ambient ambient-red" aria-hidden="true"></div>
-  <div class="ambient ambient-blue" aria-hidden="true"></div>
 
   <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
 
@@ -45,7 +42,7 @@
         </div>
         <button id="motionToggle" class="icon-btn" type="button" data-pointer="circle" aria-label="Pause or resume animations" title="Pause / Resume motion">⏸</button>
         <button id="langToggle" class="icon-btn" type="button" data-pointer="circle" aria-label="Switch language">FR</button>
-        <button id="themeToggle" class="icon-btn" type="button" data-pointer="circle" aria-label="Toggle color theme">
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle color theme">
           <span class="theme-label">Light</span>
         </button>
       </div>
@@ -74,8 +71,8 @@
           </p>
 
           <div class="hero-cta">
-            <a class="btn btn-red" href="#hackathons" data-i18n="ctaCert">View PromptWars Certificate</a>
-            <a class="btn btn-blue" href="https://github.com/Paladin357" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <a class="btn btn-primary" href="#hackathons" data-i18n="ctaCert">View PromptWars Certificate</a>
+            <a class="btn btn-secondary" href="https://github.com/Paladin357" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
             <a class="btn btn-secondary" href="https://linkedin.com/in/pawel-assavedo" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
             <a class="btn btn-secondary" href="mailto:assavedop@gmail.com">Email</a>
             <button type="button" class="btn btn-ghost" id="replayDecodeBtn" data-i18n="replayFx">↻ Decode</button>
@@ -87,7 +84,7 @@
         </div>
 
         <figure class="hero-portrait">
-          <img src="assets/profile.jpg" alt="Pawel Assavedo" loading="eager" />
+          <img src="assets/profile.jpg" alt="Pawel Assavedo" data-pointer="media" loading="eager" />
           <figcaption class="mono-date">Pawel Assavedo · LPU</figcaption>
         </figure>
       </div>
@@ -124,7 +121,7 @@
 
       <article class="spotlight" id="receiptCard">
         <div class="spotlight-media">
-          <button type="button" class="cert-thumb-btn" id="openCertModal" aria-label="Open full-size PromptWars certificate">
+          <button type="button" class="cert-thumb-btn" id="openCertModal" data-pointer="media" aria-label="Open full-size PromptWars certificate">
             <img
               src="assets/promptwars-certificate.jpg"
               alt="Certificate of Participation awarded to Pawel ASSAVEDO for PromptWars x MacBease Jalandhar, December 10, 2026"
@@ -148,9 +145,9 @@
             Awarded a Certificate of Participation for actively engaging in the one-day vibe-coding hackathon and deploying a working AI prototype using Google Antigravity.
           </p>
           <div class="spotlight-actions">
-            <button type="button" class="btn btn-red" id="openCertModalBtn" data-i18n="viewCert">Inspect Certificate</button>
+            <button type="button" class="btn btn-primary" id="openCertModalBtn" data-i18n="viewCert">Inspect Certificate</button>
             <a
-              class="btn btn-blue"
+              class="btn btn-secondary"
               href="https://drive.google.com/file/d/1EKKZvuxOTv2g-uXWloJOJf0wm9ppCLNI/view?usp=drive_web"
               target="_blank"
               rel="noopener noreferrer"
@@ -553,8 +550,8 @@
         </div>
 
         <div class="contact-links">
-          <button type="button" class="btn btn-red pull-btn" id="pullPingBtn" data-i18n="pullPing">↓ Ping Pawel</button>
-          <a class="btn btn-blue" href="mailto:assavedop@gmail.com">assavedop@gmail.com</a>
+          <button type="button" class="btn btn-primary pull-btn" id="pullPingBtn" data-i18n="pullPing">↓ Ping Pawel</button>
+          <a class="btn btn-secondary" href="mailto:assavedop@gmail.com">assavedop@gmail.com</a>
           <a class="btn btn-secondary" href="https://linkedin.com/in/pawel-assavedo" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
           <a class="btn btn-secondary" href="https://github.com/Paladin357" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           <a class="btn btn-secondary" href="https://www.instagram.com/paladin_des_mots/" target="_blank" rel="noopener noreferrer">@paladin_des_mots ↗</a>
