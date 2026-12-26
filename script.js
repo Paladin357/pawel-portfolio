@@ -578,6 +578,7 @@ if (enableSpringPointer && cursorEl) {
         const isCircle = kind === "circle" || (isSquare && elRadius >= Math.min(r.width, r.height) / 2 - 2);
         const isPill = !isCircle && elRadius >= r.height / 2 - 2;
         const isMedia = kind === "media";
+        cursorEl.classList.toggle("is-media", isMedia);
 
         if (isMedia) {
           // Clear glass lens hugging media edges with zero zoom
@@ -628,6 +629,7 @@ if (enableSpringPointer && cursorEl) {
           so.target = isDown ? 0.96 : 0.85;
         }
       } else {
+        cursorEl.classList.remove("is-media");
         sw.target = 16; sh.target = 16; sr.target = 8;
         sx.target = mx; sy.target = my;
         so.target = isDown ? 1 : 0.88;
