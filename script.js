@@ -243,6 +243,7 @@ const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion:
 let paused = reduced;
 let currentLang = "en";
 let decodeT0 = performance.now();
+let clockReady = false;
 
 function currentDict() { return i18n[currentLang] || i18n.en; }
 
@@ -278,7 +279,7 @@ function applyLang(lang) {
   updateReceiptLabel();
   updateHoldLabel();
   updateStatusText();
-  if (typeof updateClockDial === "function") updateClockDial(false);
+  if (clockReady) updateClockDial(false);
   decodeT0 = performance.now();
   try { localStorage.setItem("pa-lang", currentLang); } catch (_) {}
 }
@@ -929,6 +930,7 @@ document.getElementById("resetClockBtn")?.addEventListener("click", () => {
   updateClockDial(true);
 });
 
+clockReady = true;
 updateClockDial(false);
 setInterval(() => { if (!document.hidden) updateClockDial(false); }, 1000);
 
